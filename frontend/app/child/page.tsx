@@ -93,7 +93,7 @@ function HeroCard() {
   function handleFlip() {
     const goingBack = !flipped;
     setFlipped(goingBack);
-    setTimeout(() => setShowBack(goingBack), 350);
+    setTimeout(() => setShowBack(goingBack), 430);
   }
 
   return (
@@ -109,7 +109,7 @@ function HeroCard() {
 
       <div className="relative cursor-pointer h-52"
         style={{
-          transition: "transform 0.7s cubic-bezier(0.4,0.2,0.2,1)",
+          transition: "transform 0.85s cubic-bezier(0.45,0,0.55,1)",
           transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
           transformStyle: "preserve-3d",
           perspective: "1200px",

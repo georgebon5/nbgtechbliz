@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
+
+const BTN = 62;
+const MARGIN = 14;
 
 type Message = {
   role: "user" | "assistant";
@@ -23,6 +26,53 @@ export default function SofiaChat() {
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // ── Draggable button ──────────────────────────────────────────────────────
+  type Pos = { side: "left" | "right"; y: number };
+  const [pos, setPos] = useState<Pos>({ side: "right", y: -1 });
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const liveY = useRef(-1);
+  const drag = useRef({ active: false, startClientY: 0, startY: 0, moved: false });
+
+  useEffect(() => {
+    const defaultY = window.innerHeight - BTN - 90;
+    try {
+      const saved = localStorage.getItem("sofia_pos_v2");
+      if (saved) { const p = JSON.parse(saved); liveY.current = p.y; setPos(p); return; }
+    } catch {}
+    liveY.current = defaultY;
+    setPos({ side: "right", y: defaultY });
+  }, []);
+
+  const savePos = useCallback((p: Pos) => {
+    setPos(p);
+    liveY.current = p.y;
+    try { localStorage.setItem("sofia_pos_v2", JSON.stringify(p)); } catch {}
+  }, []);
+
+  function onPointerDown(e: React.PointerEvent<HTMLButtonElement>) {
+    drag.current = { active: true, startClientY: e.clientY, startY: liveY.current, moved: false };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  }
+
+  function onPointerMove(e: React.PointerEvent<HTMLButtonElement>) {
+    if (!drag.current.active) return;
+    const dy = e.clientY - drag.current.startClientY;
+    if (!drag.current.moved && Math.abs(dy) > 6) drag.current.moved = true;
+    if (!drag.current.moved) return;
+    const newY = Math.max(MARGIN, Math.min(window.innerHeight - BTN - MARGIN, drag.current.startY + dy));
+    liveY.current = newY;
+    if (btnRef.current) btnRef.current.style.top = newY + "px";
+  }
+
+  function onPointerUp(e: React.PointerEvent<HTMLButtonElement>) {
+    if (!drag.current.active) return;
+    drag.current.active = false;
+    if (!drag.current.moved) { setOpen(o => !o); return; }
+    const side: "left" | "right" = e.clientX < window.innerWidth / 2 ? "left" : "right";
+    savePos({ side, y: liveY.current });
+  }
+  // ─────────────────────────────────────────────────────────────────────────
 
   useEffect(() => {
     if (open && messages.length === 0) {
@@ -78,12 +128,12 @@ export default function SofiaChat() {
   return (
     <>
       {/* Chat panel */}
-      {open && (
+      {open && pos.y > 0 && (
         <div
           style={{
             position: "fixed",
-            bottom: 90,
-            right: 20,
+            top: Math.max(MARGIN, pos.y - 500),
+            ...(pos.side === "right" ? { right: MARGIN } : { left: MARGIN }),
             width: 340,
             maxHeight: "70vh",
             display: "flex",
@@ -134,6 +184,7 @@ export default function SofiaChat() {
               </div>
             </div>
             <button
+              type="button"
               onClick={() => setOpen(false)}
               style={{
                 background: "rgba(255,255,255,0.15)",
@@ -282,6 +333,7 @@ export default function SofiaChat() {
             >
               {SUGGESTIONS.map((s) => (
                 <button
+                  type="button"
                   key={s}
                   onClick={() => send(s)}
                   style={{
@@ -333,6 +385,7 @@ export default function SofiaChat() {
               }}
             />
             <button
+              type="button"
               onClick={() => send()}
               disabled={!input.trim() || loading}
               style={{
@@ -361,25 +414,31 @@ export default function SofiaChat() {
       )}
 
       {/* Floating button */}
+      {pos.y > 0 && (
       <button
-        onClick={() => setOpen((o) => !o)}
+        type="button"
+        ref={btnRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
         style={{
           position: "fixed",
-          bottom: 24,
-          right: 20,
-          width: 62,
-          height: 62,
+          top: pos.y,
+          ...(pos.side === "right" ? { right: MARGIN } : { left: MARGIN }),
+          width: BTN,
+          height: BTN,
           borderRadius: "50%",
           border: "none",
-          cursor: "pointer",
+          cursor: "grab",
           zIndex: 9999,
           padding: 0,
           overflow: "hidden",
+          touchAction: "none",
+          userSelect: "none",
           boxShadow: open
             ? "0 0 0 3px #00B4D8, 0 8px 32px rgba(0,180,216,0.5)"
             : "0 4px 24px rgba(0,0,0,0.5), 0 0 0 2px rgba(0,180,216,0.3)",
-          transition: "box-shadow 0.2s, transform 0.2s",
-          transform: open ? "scale(0.95)" : "scale(1)",
+          transition: "box-shadow 0.2s",
           background: "linear-gradient(135deg, #003087, #0050c8)",
         }}
         title="Μίλα με τη Μικρή Σοφία"
@@ -390,6 +449,7 @@ export default function SofiaChat() {
           style={{ width: "100%", height: "100%", objectFit: "contain", objectPosition: "center" }}
         />
       </button>
+      )}
     </>
   );
 }

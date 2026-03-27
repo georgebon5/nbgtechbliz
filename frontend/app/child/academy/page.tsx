@@ -87,7 +87,7 @@ const ISLANDS: IslandData[] = [
     xpReward:90,
   },
   {
-    id:"chreos", label:"Χρέος & Δάνεια", level:5, cx:22, cy:1320, size:198, blobIdx:4, landmark:"⛰️",
+    id:"chreos", label:"Χρέος & Δάνεια", level:5, cx:28, cy:1320, size:198, blobIdx:4, landmark:"⛰️",
     video:"https://www.example.com/v5.mp4",
     flipCards:[
       { id:"fc7", statement:"Είναι εντάξει να δανείζομαι για να αγοράσω ό,τι θέλω.", answer:"myth", explanation:"Μύθος! Τα δάνεια πρέπει να γίνονται με σκέψη, γιατί επιστρέφεις περισσότερα." },
@@ -112,8 +112,8 @@ const PATH_D =
   "M 54 195 C 72 300, 80 400, 70 500 " +
   "C 60 600, 36 680, 27 755 " +
   "C 18 830, 46 940, 60 1040 " +
-  "C 74 1140, 32 1220, 22 1320 " +
-  "C 12 1420, 52 1510, 68 1600";
+  "C 74 1140, 36 1220, 28 1320 " +
+  "C 18 1420, 52 1510, 68 1600";
 
 // ─── localStorage ─────────────────────────────────────────────────────────────
 
@@ -556,12 +556,6 @@ function OceanMap({
       <DriftingBoat y={1000} delay={12} />
       <DriftingBoat y={1550} delay={6} />
 
-      {/* Deep water label */}
-      <div className="absolute inset-x-0 bottom-3 flex flex-col items-center gap-1 pointer-events-none"
-        style={{ color: "rgba(255,255,255,0.45)", zIndex: 4 }}>
-        <span className="text-2xl">🌊</span>
-        <span className="text-[10px] font-extrabold tracking-widest uppercase">Βαθιά Θάλασσα</span>
-      </div>
 
       {/* Islands */}
       {ISLANDS.map((island, idx) => (
@@ -595,9 +589,9 @@ function FlipCardView({ card, onResult }: { card: FlipCard; onResult: (correct: 
   return (
     <div className="flex flex-col items-center gap-5">
       <p className="text-xs font-bold uppercase tracking-widest text-[#5A7A7A]">Αλήθεια ή Μύθος;</p>
-      <div className="w-full" style={{ perspective: 1100 }}>
+      <div className="w-full" style={{ perspective: 1100, WebkitPerspective: 1100 }}>
         <motion.div className="relative w-full rounded-2xl shadow-lg"
-          style={{ transformStyle:"preserve-3d", WebkitTransformStyle:"preserve-3d", minHeight:155 }}
+          style={{ transformStyle:"preserve-3d", WebkitTransformStyle:"preserve-3d", minHeight:155, willChange:"transform" }}
           animate={{ rotateY: flipped ? 180 : 0 }}
           transition={{ duration:0.65, ease:"easeInOut" }}>
           <div className="absolute inset-0 rounded-2xl flex items-center justify-center p-6"
@@ -694,10 +688,10 @@ function LearningModal({ island, onClose, onComplete }: {
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end" onClick={onClose}>
       <motion.div
-        className="rounded-t-3xl border-t p-5 max-h-[92vh] overflow-y-auto"
-        style={{ background:"#F0FAFA", borderColor:"rgba(0,46,57,0.12)" }}
+        className="rounded-t-3xl border-t p-5 pb-safe max-h-[92vh] overflow-y-auto"
+        style={{ background:"#F0FAFA", borderColor:"rgba(0,46,57,0.12)", paddingBottom:"calc(5.5rem + env(safe-area-inset-bottom))", overflowX:"visible" }}
         initial={{ y:"100%" }} animate={{ y:0 }} exit={{ y:"100%" }}
-        transition={{ type:"spring", damping:28, stiffness:300 }}
+        transition={{ type:"spring", damping:32, stiffness:320, mass:0.9 }}
         onClick={e => e.stopPropagation()}>
         <div className="w-10 h-1 rounded-full mx-auto mb-4" style={{ background:"rgba(0,46,57,0.15)" }} />
         <div className="flex items-center justify-between mb-5">
