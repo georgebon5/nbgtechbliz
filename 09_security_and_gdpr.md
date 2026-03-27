@@ -2,6 +2,12 @@
 **Task για LLM:** Implement ή audit τα security και privacy measures.
 **⚠️ ΚΡΙΣΙΜΟ:** Η εφαρμογή αφορά ανήλικους — υψηλότερα standards από ό,τι συνήθως.
 
+## Alignment με το Challenge Brief
+- Η ασφάλεια δεν είναι supporting section, είναι βασικό ζητούμενο του challenge.
+- Κάθε τεχνική απόφαση πρέπει να περνά από τον κανόνα "minor-safe by default".
+- Το parental control σε κάρτα/συναλλαγές είναι υποχρεωτικό operational control.
+- Τα extra features επιτρέπονται μόνο όταν τηρούνται πλήρως οι child-safety περιορισμοί.
+
 ---
 
 ## GDPR Compliance (Ανήλικοι — Article 8)

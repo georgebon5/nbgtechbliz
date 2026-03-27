@@ -1,6 +1,14 @@
 # PROMPT 04 — Financial Features Specification
 **Task για LLM:** Υλοποίησε ή περιέγραψε τις οικονομικές λειτουργίες βάσει αυτού του spec.
 
+## Alignment με το Challenge Brief
+- Το financial layer πρέπει να διδάσκει υπεύθυνη διαχείριση χρημάτων σε κοινό 8-17.
+- Υποχρεωτικά outcomes:
+  - Προσωπικός προϋπολογισμός και παρακολούθηση
+  - Πρακτική εμπειρία χρήσης κάρτας με guardian controls
+  - Σταδιακή οικονομική αυτονομία με ασφάλεια
+- Όλα τα extra mechanics (round-up, chores, payday rituals, handles) παραμένουν και λειτουργούν ενισχυτικά.
+
 ---
 
 ## Feature 1: 4-Bucket Money Model

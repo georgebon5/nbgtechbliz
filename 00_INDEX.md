@@ -9,6 +9,22 @@
 
 ---
 
+## Challenge Alignment (Non-Negotiable)
+
+Αυτό το repository υπηρετεί τον διαγωνιστικό στόχο:
+- Πρόβλημα: χαμηλή χρηματοοικονομική/επενδυτική παιδεία νέων στην Ελλάδα.
+- Κοινό: παιδιά και έφηβοι 8-17.
+- Υποχρεωτικά product pillars:
+    - Εκπαιδευτικό περιεχόμενο (μαθήματα + παιχνίδια)
+    - Διαχείριση χρημάτων (budgeting, goals, παρακολούθηση)
+    - Χρεωστική κάρτα με γονικό έλεγχο
+    - Ασφαλής πλατφόρμα για ανήλικους
+
+Σημαντικό: Τα extra features (gamification, social, offers, invest sim, κ.λπ.)
+παραμένουν ενεργά ως differentiators και **δεν αφαιρούνται**.
+
+---
+
 ## Τα 10 Αρχεία
 
 | # | Αρχείο | Τι περιέχει | Πότε το χρησιμοποιείς |
@@ -62,6 +78,13 @@ Prompt: "Audit αυτόν τον κώδικα για GDPR compliance βάσει 
 ```
 Δώσε στο LLM: 10_sprint_plan.md
 Prompt: "Βρίσκομαι στο Sprint 2. Δώσε μου τις tasks με priority order..."
+```
+
+### 📊 "Θέλω πλήρη διαγωνιστική παρουσίαση"
+```
+Δώσε στο LLM: YouthApp_Enhanced_Plan.md + 10_sprint_plan.md
+Prompt: "Παράγαγε deck-ready υλικό για: Working MVP, Feature Presentation,
+Economic Model, Market Competitors, SWOT analysis, με έμφαση στην ελληνική αγορά."
 ```
 
 ---
@@ -118,3 +141,29 @@ Sprint 5:  1.5 εβδομάδες — Polish + Security
 ──────────────────────────────────────────
 TOTAL:    ~10 εβδομάδες (2.5 μήνες)
 ```
+
+---
+
+## Presentation Deliverables Checklist
+
+Για να καλυφθεί πλήρως η απαίτηση του challenge, το τελικό pitch πρέπει να περιέχει:
+- Working MVP (τι λειτουργεί end-to-end)
+- Presentation of the features (ανά Child/Parent)
+- Economic model (revenues, costs, unit economics assumptions)
+- Market competitors (comparative table)
+- SWOT analysis (με actionable συμπεράσματα)
+
+---
+
+## Parallel Dev Setup (2 Υπολογιστές / 2 Developers)
+
+Για ταυτόχρονη ανάπτυξη χωρίς συγκρούσεις:
+- Δες workflow: [PARALLEL_DEV_WORKFLOW.md](PARALLEL_DEV_WORKFLOW.md)
+- Δες queue του Dev1: [DEV1_TASKS.md](DEV1_TASKS.md)
+- Δες queue του Dev2: [DEV2_TASKS.md](DEV2_TASKS.md)
+
+Χρήση στην πράξη:
+- "I am Dev1, complete task DEV1-T1"
+- "I am Dev2, complete task DEV2-T1"
+
+Κάθε task είναι φτιαγμένο για ανεξάρτητο branch, ώστε να δουλεύετε παράλληλα και να κάνετε merge/pull/push χωρίς να σταματάει ο άλλος.

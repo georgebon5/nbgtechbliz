@@ -1,6 +1,14 @@
 # PROMPT 07 — Database Schema
 **Task για LLM:** Δημιούργησε το PostgreSQL schema βάσει αυτού του spec. Πρόσθεσε indexes και constraints.
 
+## Alignment με το Challenge Brief
+- Το schema πρέπει να εξυπηρετεί τον πυρήνα του challenge:
+  - Οικονομική εκπαίδευση νέων 8-17
+  - Πρακτική διαχείριση χρημάτων
+  - Κάρτα με γονικό έλεγχο
+  - Ισχυρή ασφάλεια/συμμόρφωση για ανήλικους
+- Extra entities (gamification, social, give, invest sim) διατηρούνται ως strategic extension, όχι αντικατάσταση του core.
+
 ---
 
 ## Core Tables

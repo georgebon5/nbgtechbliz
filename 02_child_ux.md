@@ -2,6 +2,15 @@
 **Task για LLM:** Σχεδίασε / υλοποίησε / describe τις οθόνες της παιδικής εμπειρίας βάσει αυτού του spec.
 **Reference:** Διάβασε πρώτα το `01_vision_and_design.md` για χρώματα και typography.
 
+## Alignment με το Challenge Brief
+- Η Child εμπειρία πρέπει να χτίζει χρηματοοικονομική παιδεία από νωρίς (8-17).
+- Κάθε screen πρέπει να συνδέεται με έναν από τους πυλώνες:
+  - Learn (εκπαιδευτικό περιεχόμενο)
+  - Manage (budget/goals/έλεγχος εξόδων)
+  - Card (υπεύθυνη χρήση κάρτας υπό έλεγχο)
+  - Safety (age-appropriate UI και ασφαλείς interactions)
+- Τα extra gamification/social στοιχεία παραμένουν ενεργά ως engagement layer.
+
 ---
 
 ## Bottom Navigation (5 tabs)

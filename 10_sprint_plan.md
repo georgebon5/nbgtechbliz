@@ -2,6 +2,34 @@
 **Task για LLM:** Χρησιμοποίησε αυτές τις task cards για να παράγεις κώδικα ή να οδηγήσεις developers.
 **Κάθε task = 1 LLM session.** Δώσε στο LLM τη task card + το αντίστοιχο spec file.
 
+## Alignment με το Challenge Brief
+- Το plan πρέπει να καταλήγει σε Working MVP για ηλικίες 8-17.
+- Core non-negotiables: educational value, money management, guardian-controlled card, ασφαλής πλατφόρμα.
+- Όλα τα extra features του roadmap παραμένουν ως differentiators.
+
+## Extra Stream: Pitch & Business Deliverables (τρέχει παράλληλα)
+```
+TASK B-1: Working MVP Demo Script
+  Input:  02_child_ux.md + 03_parent_ux.md + 04_financial_features.md
+  Output: End-to-end demo flow (3-5 λεπτά) για παρουσίαση κριτών
+
+TASK B-2: Economic Model
+  Input:  YouthApp_Enhanced_Plan.md
+  Output: Revenue/cost assumptions, 3 scenarios, break-even estimate
+
+TASK B-3: Market Competitors Analysis
+  Input:  YouthApp_Enhanced_Plan.md
+  Output: Πίνακας ανταγωνιστών και positioning για Ελλάδα
+
+TASK B-4: SWOT Analysis
+  Input:  YouthApp_Enhanced_Plan.md + όλα τα specs
+  Output: SWOT matrix + 5 στρατηγικές κινήσεις
+
+TASK B-5: Final Pitch Deck Assembly
+  Input:  B-1..B-4 outputs
+  Output: Deck-ready narrative για: MVP, Features, Economic Model, Competitors, SWOT
+```
+
 ---
 
 ## Πώς να χρησιμοποιήσεις αυτές τις cards με LLM:

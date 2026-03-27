@@ -2,6 +2,14 @@
 **Task για LLM:** Υλοποίησε τα REST API endpoints βάσει αυτού του spec.
 **Stack:** Node.js + TypeScript + Express (ή FastAPI/Python). JWT Auth. PostgreSQL.
 
+## Alignment με το Challenge Brief
+- Τα APIs πρέπει να καλύπτουν end-to-end το core value proposition:
+  - Learn APIs (Academy/Missions)
+  - Money Management APIs (account, limits, analytics)
+  - Card + parental control APIs
+  - Safety/privacy/compliance APIs
+- Όλα τα έξτρα APIs (social, give, advanced gamification) παραμένουν στο scope ως επιπλέον πλεονέκτημα.
+
 ---
 
 ## Base URL

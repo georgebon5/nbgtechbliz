@@ -1,6 +1,12 @@
 # PROMPT 06 — Social Features & Give System
 **Task για LLM:** Υλοποίησε τα social και φιλανθρωπικά features.
 
+## Alignment με το Challenge Brief
+- Τα social/give features πρέπει να υποστηρίζουν υπεύθυνη οικονομική συμπεριφορά και αξίες.
+- Υποχρεωτική αρχή: social εμπειρία για ανήλικους = privacy-first + parent-aware.
+- Το Give πρέπει να παρουσιάζεται ως χρηματοοικονομική και κοινωνική εκπαίδευση.
+- Όλα τα extra features (chat, squad, grad mode) παραμένουν ως differentiators, με safety constraints.
+
 ---
 
 ## Feature 1: Squad Goals (Κοινωνική Αποταμίευση)

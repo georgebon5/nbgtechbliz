@@ -1,6 +1,14 @@
 # PROMPT 05 — Gamification & Education System
 **Task για LLM:** Υλοποίησε ή σχεδίασε το gamification και educational σύστημα.
 
+## Alignment με το Challenge Brief
+- Gamification δεν είναι αυτοσκοπός: λειτουργεί ως κινητήρας οικονομικής μάθησης.
+- Κάθε mechanic (coins, XP, badges, streaks, missions) πρέπει να ενισχύει:
+  - Κατανόηση βασικών οικονομικών εννοιών
+  - Καλύτερες συνήθειες spending/saving
+  - Ενεργή συμμετοχή σε εκπαιδευτικές ροές
+- Τα extra competitive/social loops διατηρούνται ως retention διαφοροποίηση.
+
 ---
 
 ## Coins System (Virtual Currency)
