@@ -43,11 +43,11 @@ function InstantTransfer() {
               onClick={() => setChildId(c.id)}
               className={`flex items-center gap-2 p-3 rounded-xl border transition-all ${
                 childId === c.id
-                  ? "border-[#1E3A8A] bg-[#1E3A8A]/20 text-white"
+                  ? "border-[#003841] bg-[#003841]/20 text-white"
                   : "border-border bg-muted text-muted-foreground hover:border-border/80"
               }`}
             >
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1E3A8A] to-[#00B4D8] flex items-center justify-center text-white text-xs font-extrabold">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#003841] to-[#00DEFA] flex items-center justify-center text-white text-xs font-extrabold">
                 {c.avatar}
               </div>
               <div className="text-left min-w-0">
@@ -71,7 +71,7 @@ function InstantTransfer() {
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="0,00"
-            className="w-full bg-muted border border-border rounded-xl pl-9 pr-4 py-3.5 text-white font-extrabold text-xl focus:outline-none focus:border-[#1E3A8A] transition-colors placeholder:text-muted-foreground"
+            className="w-full bg-muted border border-border rounded-xl pl-9 pr-4 py-3.5 text-white font-extrabold text-xl focus:outline-none focus:border-[#003841] transition-colors placeholder:text-muted-foreground"
           />
         </div>
         {/* Quick amounts */}
@@ -81,7 +81,7 @@ function InstantTransfer() {
               key={v}
               type="button"
               onClick={() => setAmount(String(v))}
-              className="text-xs px-3 py-1.5 rounded-lg bg-muted border border-border text-muted-foreground hover:text-white hover:border-[#1E3A8A] transition-colors font-semibold"
+              className="text-xs px-3 py-1.5 rounded-lg bg-muted border border-border text-muted-foreground hover:text-white hover:border-[#003841] transition-colors font-semibold"
             >
               €{v}
             </button>
@@ -97,7 +97,7 @@ function InstantTransfer() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder='π.χ. "Για τα σχολικά σου"'
-          className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#1E3A8A] transition-colors placeholder:text-muted-foreground/60"
+          className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#003841] transition-colors placeholder:text-muted-foreground/60"
         />
       </div>
 
@@ -108,7 +108,7 @@ function InstantTransfer() {
         className={`w-full flex items-center justify-center gap-2 py-4 rounded-xl font-extrabold text-sm transition-all ${
           sent
             ? "bg-[#06D6A0] text-white"
-            : "bg-[#1E3A8A] text-white hover:bg-[#1e4fc4] disabled:opacity-40 disabled:cursor-not-allowed"
+            : "bg-[#003841] text-white hover:bg-[#1e4fc4] disabled:opacity-40 disabled:cursor-not-allowed"
         }`}
       >
         {sent ? (
@@ -143,7 +143,7 @@ function ScheduledAllowance() {
           type="button"
           title={active ? "Απενεργοποίηση χαρτζιλικιού" : "Ενεργοποίηση χαρτζιλικιού"}
           onClick={() => setActive((a) => !a)}
-          className={`relative w-11 h-6 rounded-full transition-colors ${active ? "bg-[#1E3A8A]" : "bg-muted"}`}
+          className={`relative w-11 h-6 rounded-full transition-colors ${active ? "bg-[#003841]" : "bg-muted"}`}
         >
           <div className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-all ${active ? "left-6" : "left-1"}`} />
         </button>
@@ -161,7 +161,7 @@ function ScheduledAllowance() {
               placeholder="0"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full bg-muted border border-border rounded-xl pl-8 pr-3 py-2.5 text-white font-bold focus:outline-none focus:border-[#1E3A8A] transition-colors"
+              className="w-full bg-muted border border-border rounded-xl pl-8 pr-3 py-2.5 text-white font-bold focus:outline-none focus:border-[#003841] transition-colors"
             />
           </div>
         </div>
@@ -177,7 +177,7 @@ function ScheduledAllowance() {
                 onClick={() => setFreq(f)}
                 className={`flex-1 text-xs py-2 rounded-xl border font-semibold transition-all ${
                   freq === f
-                    ? "border-[#1E3A8A] bg-[#1E3A8A]/20 text-white"
+                    ? "border-[#003841] bg-[#003841]/20 text-white"
                     : "border-border text-muted-foreground hover:text-white"
                 }`}
               >
@@ -208,7 +208,7 @@ function ChoresSection() {
 
   const STATUS_CFG = {
     pending:  { label: "Εκκρεμεί",    icon: <Clock className="w-3.5 h-3.5" />,     color: "text-[#F59E0B]" },
-    completed:{ label: "Ολοκληρώθηκε",icon: <Check className="w-3.5 h-3.5" />,     color: "text-[#00B4D8]" },
+    completed:{ label: "Ολοκληρώθηκε",icon: <Check className="w-3.5 h-3.5" />,     color: "text-[#00DEFA]" },
     approved: { label: "Εγκρίθηκε",   icon: <CheckCheck className="w-3.5 h-3.5" />,color: "text-[#06D6A0]" },
   };
 
@@ -243,7 +243,7 @@ function ChoresSection() {
         <button
           type="button"
           onClick={() => setShowAdd((s) => !s)}
-          className="flex items-center gap-1 text-xs text-[#00B4D8] font-bold hover:text-white transition-colors"
+          className="flex items-center gap-1 text-xs text-[#00DEFA] font-bold hover:text-white transition-colors"
         >
           <Plus className="w-3.5 h-3.5" /> Νέο
         </button>
@@ -251,8 +251,8 @@ function ChoresSection() {
 
       {/* Add form */}
       {showAdd && (
-        <div className="bg-card rounded-2xl border border-[#1E3A8A]/40 p-4 space-y-3 animate-fade-in">
-          <p className="text-xs font-bold text-[#00B4D8]">Γρήγορη προσθήκη</p>
+        <div className="bg-card rounded-2xl border border-[#003841]/40 p-4 space-y-3 animate-fade-in">
+          <p className="text-xs font-bold text-[#00DEFA]">Γρήγορη προσθήκη</p>
           <div className="flex gap-2 flex-wrap">
             {QUICK_CHORES.map((q) => (
               <button
@@ -261,7 +261,7 @@ function ChoresSection() {
                 onClick={() => { setNewTitle(q.title); setNewReward(String(q.reward)); }}
                 className={`text-xs px-3 py-1.5 rounded-lg border font-semibold transition-all ${
                   newTitle === q.title
-                    ? "border-[#1E3A8A] bg-[#1E3A8A]/20 text-white"
+                    ? "border-[#003841] bg-[#003841]/20 text-white"
                     : "border-border text-muted-foreground hover:text-white"
                 }`}
               >
@@ -274,7 +274,7 @@ function ChoresSection() {
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             placeholder="Ή γράψε δικό σου τίτλο..."
-            className="w-full bg-muted border border-border rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#1E3A8A] placeholder:text-muted-foreground/60"
+            className="w-full bg-muted border border-border rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#003841] placeholder:text-muted-foreground/60"
           />
           <div className="grid grid-cols-2 gap-2">
             <div className="relative">
@@ -285,14 +285,14 @@ function ChoresSection() {
                 placeholder="0"
                 value={newReward}
                 onChange={(e) => setNewReward(e.target.value)}
-                className="w-full bg-muted border border-border rounded-xl pl-7 pr-3 py-2.5 text-white font-bold focus:outline-none focus:border-[#1E3A8A]"
+                className="w-full bg-muted border border-border rounded-xl pl-7 pr-3 py-2.5 text-white font-bold focus:outline-none focus:border-[#003841]"
               />
             </div>
             <select
               title="Επιλογή παιδιού"
               value={newChildId}
               onChange={(e) => setNewChildId(e.target.value)}
-              className="bg-muted border border-border rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#1E3A8A]"
+              className="bg-muted border border-border rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#003841]"
             >
               {MOCK_CHILDREN.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
@@ -303,7 +303,7 @@ function ChoresSection() {
             type="button"
             onClick={addChore}
             disabled={!newTitle}
-            className="w-full py-2.5 rounded-xl bg-[#1E3A8A] text-white font-bold text-sm hover:bg-[#1e4fc4] disabled:opacity-40 transition-colors"
+            className="w-full py-2.5 rounded-xl bg-[#003841] text-white font-bold text-sm hover:bg-[#1e4fc4] disabled:opacity-40 transition-colors"
           >
             Προσθήκη Chore
           </button>

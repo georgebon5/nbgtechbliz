@@ -7,24 +7,24 @@
 
 @layer base {
   :root {
-    --background:           #08091A;
-    --foreground:           #EEF2FF;
-    --card:                 #0F1629;
-    --card-foreground:      #EEF2FF;
-    --popover:              #0F1629;
-    --popover-foreground:   #EEF2FF;
-    --primary:              #003087;
+    --background:           #F0FAFA;
+    --foreground:           #162020;
+    --card:                 #FFFFFF;
+    --card-foreground:      #162020;
+    --popover:              #FFFFFF;
+    --popover-foreground:   #162020;
+    --primary:              #002E39;
     --primary-foreground:   #FFFFFF;
     --secondary:            #F5C842;
-    --secondary-foreground: #08091A;
-    --muted:                #141E35;
-    --muted-foreground:     #5C6B8A;
-    --accent:               #141E35;
-    --accent-foreground:    #EEF2FF;
+    --secondary-foreground: #162020;
+    --muted:                #E0F2F2;
+    --muted-foreground:     #5A7A7A;
+    --accent:               #00D4E0;
+    --accent-foreground:    #002E39;
     --destructive:          #EF4444;
-    --border:               rgba(255,255,255,0.07);
-    --input:                #141E35;
-    --ring:                 #003087;
+    --border:               rgba(0,46,57,0.12);
+    --input:                #E0F2F2;
+    --ring:                 #002E39;
     --radius:               1rem;
   }
 
@@ -38,9 +38,24 @@
   }
 }
 
+/*
+ * Light-theme helper: elements with bg-card or bg-background have white/mint
+ * backgrounds, so override text-white → dark foreground there.
+ * gradient/dark elements override with their own inline styles so are unaffected.
+ */
+.bg-card .text-white,
+.bg-muted .text-white {
+  color: var(--foreground) !important;
+}
+/* Keep white text on explicitly dark or gradient-colored elements */
+.bg-card [style*="gradient"] .text-white,
+.bg-card [style*="background:"] .text-white {
+  color: white !important;
+}
+
 ::-webkit-scrollbar       { width: 3px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+::-webkit-scrollbar-thumb { background: rgba(0,46,57,0.15); border-radius: 2px; }
 
 @keyframes shimmer {
   0%   { background-position: -200% center; }
@@ -51,8 +66,8 @@
   50%       { transform: translateY(-7px); }
 }
 @keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 30px rgba(0,48,135,0.4), 0 8px 40px rgba(0,180,216,0.15); }
-  50%       { box-shadow: 0 0 60px rgba(0,48,135,0.6), 0 8px 60px rgba(0,180,216,0.3); }
+  0%, 100% { box-shadow: 0 0 30px rgba(0,46,57,0.2), 0 8px 40px rgba(0,212,224,0.2); }
+  50%       { box-shadow: 0 0 60px rgba(0,46,57,0.35), 0 8px 60px rgba(0,212,224,0.35); }
 }
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(22px); }
@@ -78,8 +93,8 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg,
-    transparent 0%, rgba(255,255,255,0.07) 40%,
-    rgba(255,255,255,0.13) 50%, rgba(255,255,255,0.07) 60%, transparent 100%);
+    transparent 0%, rgba(255,255,255,0.12) 40%,
+    rgba(255,255,255,0.22) 50%, rgba(255,255,255,0.12) 60%, transparent 100%);
   background-size: 200% auto;
   animation: shimmer 2.8s linear infinite;
   pointer-events: none;
@@ -87,21 +102,21 @@
 }
 
 .glass {
-  background: rgba(15, 22, 41, 0.72);
+  background: rgba(255, 255, 255, 0.80);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid rgba(0,46,57,0.1);
 }
 
 .nav-frosted {
-  background: rgba(8, 9, 26, 0.90);
+  background: rgba(240, 250, 250, 0.92);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid rgba(0,46,57,0.08);
 }
 
 .text-gold {
-  background: linear-gradient(90deg, #F5C842 0%, #FFE88A 50%, #F5C842 100%);
+  background: linear-gradient(90deg, #D4A017 0%, #F5C842 50%, #D4A017 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -121,8 +136,8 @@
   width: 100%;
   border-radius: 20px;
   overflow: hidden;
-  background: linear-gradient(135deg, #0F1629 0%, #141E35 100%);
-  border: 1px solid rgba(0,180,216,0.22);
+  background: linear-gradient(135deg, #E0F2F2 0%, #C8ECEC 100%);
+  border: 1px solid rgba(0,212,224,0.3);
   aspect-ratio: 16/9;
   display: flex;
   align-items: center;
@@ -132,20 +147,20 @@
   cursor: pointer;
   transition: border-color 0.2s;
 }
-.video-slot:hover { border-color: rgba(0,180,216,0.5); }
+.video-slot:hover { border-color: rgba(0,212,224,0.6); }
 .video-slot::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(0,48,135,0.18) 0%, rgba(0,180,216,0.08) 100%);
+  background: linear-gradient(135deg, rgba(0,46,57,0.05) 0%, rgba(0,212,224,0.08) 100%);
 }
 .video-play {
   width: 54px; height: 54px;
-  background: rgba(0,180,216,0.85);
+  background: rgba(0,212,224,0.9);
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   z-index: 1;
   transition: transform 0.2s, background 0.2s;
-  box-shadow: 0 0 30px rgba(0,180,216,0.4);
+  box-shadow: 0 0 30px rgba(0,212,224,0.4);
 }
-.video-slot:hover .video-play { transform: scale(1.12); background: #00B4D8; }
+.video-slot:hover .video-play { transform: scale(1.12); background: #00D4E0; }

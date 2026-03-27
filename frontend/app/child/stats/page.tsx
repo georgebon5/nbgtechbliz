@@ -18,7 +18,7 @@ const DONUT_DATA = [
   { name: "Φαγητό",       value: 38, color: "#F59E0B" },
   { name: "Gaming",       value: 22, color: "#818CF8" },
   { name: "Μεταφορές",   value: 12, color: "#06D6A0" },
-  { name: "Shopping",    value: 18, color: "#00B4D8" },
+  { name: "Shopping",    value: 18, color: "#00DEFA" },
   { name: "Άλλα",         value: 10, color: "#F87171" },
 ];
 
@@ -61,7 +61,7 @@ function HealthScore({ score }: { score: number }) {
     <div className="bg-card rounded-2xl p-5 border border-border flex items-center gap-5">
       <div className="relative w-24 h-24 shrink-0">
         <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-          <circle cx="50" cy="50" r="44" fill="none" stroke="#1E3A8A" strokeWidth="10" />
+          <circle cx="50" cy="50" r="44" fill="none" stroke="#003841" strokeWidth="10" />
           <circle
             cx="50"
             cy="50"
@@ -166,12 +166,12 @@ export default function StatsPage() {
                 tickLine={false}
               />
               <YAxis hide />
-              <Tooltip content={<CustomTooltip />} cursor={{ fill: "#1E3A8A33" }} />
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: "#00384133" }} />
               <Bar dataKey="amount" name="Δαπάνες" radius={[6, 6, 0, 0]}>
                 {BAR_DATA.map((entry, i) => (
                   <Cell
                     key={i}
-                    fill={entry.amount === Math.max(...BAR_DATA.map((d) => d.amount)) ? "#F59E0B" : "#1d4ed8"}
+                    fill={entry.amount === Math.max(...BAR_DATA.map((d) => d.amount)) ? "#F59E0B" : "#006D77"}
                   />
                 ))}
               </Bar>

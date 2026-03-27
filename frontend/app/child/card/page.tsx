@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Snowflake, Eye, EyeOff, Pencil, Check, X, ShieldCheck, Zap, ShoppingBag } from "lucide-react";
+import { Snowflake, Eye, EyeOff, ShieldCheck, Zap, ShoppingBag, Lock } from "lucide-react";
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
 
@@ -33,7 +33,7 @@ function VirtualCard({ frozen, showFull }: { frozen: boolean; showFull: boolean 
       className={`relative rounded-3xl p-6 overflow-hidden transition-all duration-500 min-h-[200px] ${
         frozen
           ? "bg-gradient-to-br from-slate-600 to-slate-800"
-          : "bg-gradient-to-br from-[#1E3A8A] via-[#1d4ed8] to-[#1E3A8A]"
+          : "bg-gradient-to-br from-[#003841] via-[#006D77] to-[#003841]"
       }`}
     >
       {/* Background pattern */}
@@ -76,11 +76,11 @@ function VirtualCard({ frozen, showFull }: { frozen: boolean; showFull: boolean 
         <div className="flex items-end justify-between">
           <div>
             <p className="text-white/50 text-[10px] uppercase tracking-wider mb-0.5">Κάτοχος</p>
-            <p className="text-white font-bold text-sm">{MOCK_CARD.holder}</p>
+            <p className="font-bold text-sm" style={{ color: "#162020" }}>{MOCK_CARD.holder}</p>
           </div>
           <div className="text-right">
             <p className="text-white/50 text-[10px] uppercase tracking-wider mb-0.5">Λήξη</p>
-            <p className="text-white font-bold text-sm">{MOCK_CARD.expiry}</p>
+            <p className="font-bold text-sm" style={{ color: "#162020" }}>{MOCK_CARD.expiry}</p>
           </div>
         </div>
       </div>
@@ -88,63 +88,23 @@ function VirtualCard({ frozen, showFull }: { frozen: boolean; showFull: boolean 
   );
 }
 
-function LimitEditor({
-  limit,
-  spent,
-  onSave,
-}: {
-  limit: number;
-  spent: number;
-  onSave: (v: number) => void;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(String(limit));
+function LimitDisplay({ limit, spent }: { limit: number; spent: number }) {
   const pct = Math.min((spent / limit) * 100, 100);
-
-  function handleSave() {
-    const n = parseFloat(value);
-    if (!isNaN(n) && n > 0) onSave(n);
-    setEditing(false);
-  }
 
   return (
     <div className="bg-card rounded-2xl p-4 border border-border flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <span className="text-sm font-bold text-white">Ημερήσιο Όριο</span>
-        {editing ? (
-          <div className="flex items-center gap-2">
-            <button type="button" aria-label="Αποθήκευση" onClick={handleSave} className="text-emerald-400 hover:text-emerald-300">
-              <Check className="w-4 h-4" />
-            </button>
-            <button type="button" aria-label="Ακύρωση" onClick={() => setEditing(false)} className="text-red-400 hover:text-red-300">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        ) : (
-          <button type="button" aria-label="Επεξεργασία ορίου" onClick={() => setEditing(true)} className="text-muted-foreground hover:text-white">
-            <Pencil className="w-4 h-4" />
-          </button>
-        )}
+        <div className="flex items-center gap-1.5 text-muted-foreground">
+          <Lock className="w-3.5 h-3.5" />
+          <span className="text-xs">Ορίστηκε από γονέα</span>
+        </div>
       </div>
 
-      {editing ? (
-        <div className="flex items-center gap-2">
-          <span className="text-white font-bold">€</span>
-          <input
-            type="number"
-            aria-label="Ημερήσιο όριο σε ευρώ"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            className="bg-muted text-white font-bold rounded-lg px-3 py-2 text-sm w-full border border-border outline-none focus:border-[#F59E0B]"
-            autoFocus
-          />
-        </div>
-      ) : (
-        <div className="flex items-baseline gap-1">
-          <span className="text-3xl font-extrabold text-white">€{spent.toFixed(2)}</span>
-          <span className="text-muted-foreground text-sm font-semibold">/ €{limit}</span>
-        </div>
-      )}
+      <div className="flex items-baseline gap-1">
+        <span className="text-3xl font-extrabold text-white">€{spent.toFixed(2)}</span>
+        <span className="text-muted-foreground text-sm font-semibold">/ €{limit}</span>
+      </div>
 
       <div className="h-2 bg-muted rounded-full overflow-hidden">
         <div
@@ -164,7 +124,6 @@ function LimitEditor({
 export default function CardPage() {
   const [frozen, setFrozen] = useState(MOCK_CARD.frozen);
   const [showFull, setShowFull] = useState(false);
-  const [limit, setLimit] = useState(MOCK_CARD.spendingLimit);
 
   return (
     <div className="py-4 flex flex-col gap-5 animate-fade-in">
@@ -213,7 +172,7 @@ export default function CardPage() {
       )}
 
       {/* Spending limit */}
-      <LimitEditor limit={limit} spent={MOCK_CARD.spentToday} onSave={setLimit} />
+      <LimitDisplay limit={MOCK_CARD.spendingLimit} spent={MOCK_CARD.spentToday} />
 
       {/* Status */}
       <div className="bg-card rounded-2xl p-4 border border-border flex items-center gap-3">
@@ -237,7 +196,7 @@ export default function CardPage() {
                 <ShoppingBag className="w-4 h-4 text-muted-foreground" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-white truncate">{t.merchant}</p>
+                <p className="text-sm font-bold truncate" style={{ color: "#162020" }}>{t.merchant}</p>
                 <p className="text-xs text-muted-foreground">{t.date}</p>
               </div>
               <span className="text-sm font-extrabold text-red-400">{t.amount.toFixed(2)}€</span>

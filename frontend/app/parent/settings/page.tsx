@@ -26,7 +26,7 @@ function ChildLimitsCard({ child }: { child: (typeof CHILDREN)[0] }) {
     <div className="bg-card rounded-2xl p-4 border border-border flex flex-col gap-4">
       {/* Child header */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#1E3A8A] to-[#00B4D8] flex items-center justify-center text-white font-extrabold text-sm shrink-0">
+        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#003841] to-[#00DEFA] flex items-center justify-center text-white font-extrabold text-sm shrink-0">
           {child.avatar}
         </div>
         <div>
@@ -69,7 +69,7 @@ function ChildLimitsCard({ child }: { child: (typeof CHILDREN)[0] }) {
         className={`w-full py-2.5 rounded-xl text-sm font-extrabold transition-all flex items-center justify-center gap-2 ${
           saved
             ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
-            : "bg-[#1E3A8A] text-white hover:bg-[#1d4ed8]"
+            : "bg-[#003841] text-white hover:bg-[#006D77]"
         }`}
       >
         {saved ? <><Check className="w-4 h-4" /> Αποθηκεύτηκε!</> : "Αποθήκευση"}
@@ -90,7 +90,7 @@ function ToggleRow({ label, sublabel, defaultOn = false }: { label: string; subl
         <p className="text-sm font-bold text-white">{label}</p>
         <p className="text-xs text-muted-foreground">{sublabel}</p>
       </div>
-      <div className={`w-11 h-6 rounded-full transition-colors shrink-0 relative ${on ? "bg-[#1E3A8A]" : "bg-muted"}`}>
+      <div className={`w-11 h-6 rounded-full transition-colors shrink-0 relative ${on ? "bg-[#003841]" : "bg-muted"}`}>
         <div className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${on ? "left-5" : "left-0.5"}`} />
       </div>
     </button>

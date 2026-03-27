@@ -10,9 +10,9 @@ const roles = [
     label: "Γονέας",
     subtitle: "Εποπτεία & οικογενειακός έλεγχος",
     route: "/parent",
-    accent: "#003087",
-    glow: "rgba(0,48,135,0.35)",
-    border: "rgba(0,48,135,0.5)",
+    accent: "#002E39",
+    bg: "rgba(0,46,57,0.06)",
+    border: "rgba(0,46,57,0.15)",
   },
   {
     id: "child",
@@ -20,9 +20,9 @@ const roles = [
     label: "Παιδί",
     subtitle: "Μάθε, αποταμίευε και κέρδισε βραβεία",
     route: "/child",
-    accent: "#00B4D8",
-    glow: "rgba(0,180,216,0.25)",
-    border: "rgba(0,180,216,0.45)",
+    accent: "#00D4E0",
+    bg: "rgba(0,212,224,0.08)",
+    border: "rgba(0,212,224,0.3)",
   },
 ];
 
@@ -38,37 +38,35 @@ export default function LoginPage() {
   return (
     <main
       className="min-h-screen flex flex-col items-center justify-center px-5 py-12 relative overflow-hidden"
-      style={{ background: "radial-gradient(ellipse at 20% 20%, rgba(0,48,135,0.18) 0%, transparent 55%), radial-gradient(ellipse at 80% 80%, rgba(0,180,216,0.12) 0%, transparent 55%), #08091A" }}
+      style={{ background: "linear-gradient(160deg, #C8F0F0 0%, #E8FAFA 35%, #F5FDFD 70%, #FFFFFF 100%)" }}
     >
-      {/* Ambient orbs */}
+      {/* Soft ambient blobs */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full opacity-20"
-          style={{ background: "radial-gradient(circle, rgba(0,48,135,0.6) 0%, transparent 70%)", filter: "blur(40px)" }} />
-        <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full opacity-15"
-          style={{ background: "radial-gradient(circle, rgba(0,180,216,0.5) 0%, transparent 70%)", filter: "blur(40px)" }} />
+        <div className="absolute -top-40 -left-40 w-[500px] h-[500px] rounded-full opacity-40"
+          style={{ background: "radial-gradient(circle, rgba(0,212,224,0.35) 0%, transparent 70%)", filter: "blur(60px)" }} />
+        <div className="absolute -bottom-40 -right-40 w-[500px] h-[500px] rounded-full opacity-30"
+          style={{ background: "radial-gradient(circle, rgba(0,46,57,0.2) 0%, transparent 70%)", filter: "blur(60px)" }} />
       </div>
 
       {/* Logo */}
-      <div className="mb-12 flex flex-col items-center gap-4 animate-fade-up relative">
-        {/* NBG Badge */}
+      <div className="mb-10 flex flex-col items-center gap-4 animate-fade-up relative">
         <div className="relative animate-glow">
           <div
-            className="w-20 h-20 rounded-3xl flex items-center justify-center shadow-2xl"
-            style={{ background: "linear-gradient(135deg, #003087 0%, #1E4FC2 50%, #00B4D8 100%)" }}
+            className="w-20 h-20 rounded-3xl flex items-center justify-center shadow-xl"
+            style={{ background: "linear-gradient(135deg, #002E39 0%, #006D77 50%, #00D4E0 100%)" }}
           >
-            <span className="text-white font-black text-3xl tracking-tight" style={{ fontFamily: "Nunito, sans-serif" }}>N</span>
+            <span className="text-white font-black text-3xl tracking-tight">N</span>
           </div>
-          {/* Gold ring */}
-          <div className="absolute -inset-1 rounded-3xl opacity-40"
-            style={{ border: "1px solid #F5C842", boxShadow: "0 0 20px rgba(245,200,66,0.3)" }} />
+          <div className="absolute -inset-1 rounded-3xl opacity-30"
+            style={{ border: "2px solid #00D4E0", boxShadow: "0 0 24px rgba(0,212,224,0.4)" }} />
         </div>
 
         <div className="text-center">
-          <h1 className="text-4xl font-black tracking-tight text-white">
+          <h1 className="text-4xl font-black tracking-tight" style={{ color: "#002E39" }}>
             Next Jr.{" "}
-            <span className="text-gold">by NBG</span>
+            <span style={{ color: "#00D4E0" }}>by NBG</span>
           </h1>
-          <p className="text-[#5C6B8A] text-sm mt-1.5 font-semibold">
+          <p className="text-sm mt-1.5 font-semibold" style={{ color: "#5A7A7A" }}>
             Η πρώτη youth banking εφαρμογή της Εθνικής Τράπεζας
           </p>
         </div>
@@ -79,7 +77,7 @@ export default function LoginPage() {
             <span
               key={label}
               className="flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full"
-              style={{ background: "rgba(255,255,255,0.05)", color: "#5C6B8A", border: "1px solid rgba(255,255,255,0.08)" }}
+              style={{ background: "rgba(0,46,57,0.07)", color: "#5A7A7A", border: "1px solid rgba(0,46,57,0.12)" }}
             >
               <Icon className="w-3 h-3" />
               {label}
@@ -90,7 +88,7 @@ export default function LoginPage() {
 
       {/* Role cards */}
       <div className="w-full max-w-sm flex flex-col gap-3">
-        <p className="text-center text-xs text-[#5C6B8A] font-bold uppercase tracking-widest mb-1">
+        <p className="text-center text-xs font-bold uppercase tracking-widest mb-1" style={{ color: "#5A7A7A" }}>
           Επίλεξε τύπο λογαριασμού
         </p>
 
@@ -100,36 +98,28 @@ export default function LoginPage() {
             type="button"
             onClick={() => router.push(role.route)}
             className="press animate-fade-up w-full text-left"
-            style={{
-              animationDelay: `${0.1 + i * 0.08}s`,
-              opacity: 0,
-            }}
+            style={{ animationDelay: `${0.1 + i * 0.08}s`, opacity: 0 }}
           >
             <div
-              className="relative flex items-center gap-4 p-5 rounded-2xl overflow-hidden transition-all duration-200 hover:scale-[1.015]"
+              className="relative flex items-center gap-4 p-5 rounded-2xl overflow-hidden transition-all duration-200 hover:scale-[1.015] shadow-sm hover:shadow-md"
               style={{
-                background: "rgba(15,22,41,0.8)",
-                border: `1px solid ${role.border}`,
-                boxShadow: `0 4px 30px ${role.glow}`,
-                backdropFilter: "blur(12px)",
+                background: role.bg,
+                border: `1.5px solid ${role.border}`,
+                backdropFilter: "blur(8px)",
               }}
             >
-              {/* Left accent bar */}
               <div className="absolute left-0 top-4 bottom-4 w-1 rounded-r-full" style={{ background: role.accent }} />
 
-              {/* Icon */}
               <div
-                className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg"
-                style={{ background: `linear-gradient(135deg, ${role.accent}22 0%, ${role.accent}44 100%)`, border: `1px solid ${role.accent}44` }}
+                className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm"
+                style={{ background: `${role.accent}18`, border: `1px solid ${role.accent}30` }}
               >
                 <role.Icon className="w-6 h-6" style={{ color: role.accent }} />
               </div>
 
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <span className="font-black text-lg text-white">{role.label}</span>
-                </div>
-                <p className="text-sm text-[#5C6B8A] font-semibold">{role.subtitle}</p>
+                <span className="font-black text-lg block mb-0.5" style={{ color: "#002E39" }}>{role.label}</span>
+                <p className="text-sm font-semibold" style={{ color: "#5A7A7A" }}>{role.subtitle}</p>
               </div>
 
               <ChevronRight className="w-5 h-5 flex-shrink-0" style={{ color: role.accent }} />
@@ -138,7 +128,7 @@ export default function LoginPage() {
         ))}
       </div>
 
-      <p className="mt-10 text-[11px] text-[#5C6B8A]/50 font-semibold relative">
+      <p className="mt-10 text-[11px] font-semibold relative" style={{ color: "#5A7A7A" }}>
         © 2026 National Bank of Greece · GDPR Compliant · Regulated by Bank of Greece
       </p>
     </main>

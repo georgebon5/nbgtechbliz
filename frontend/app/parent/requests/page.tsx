@@ -23,7 +23,7 @@ function RequestCard({
     >
       {/* Header */}
       <div className="flex items-start gap-3 mb-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1E3A8A] to-[#00B4D8] flex items-center justify-center text-white font-extrabold flex-shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#003841] to-[#00DEFA] flex items-center justify-center text-white font-extrabold flex-shrink-0">
           {req.childAvatar}
         </div>
         <div className="flex-1 min-w-0">
@@ -85,7 +85,7 @@ const ALERT_CFG: Record<string, { Icon: React.ElementType; color: string; border
   limit_exceeded: { Icon: AlertTriangle, color: "#FF6B6B", border: "border-l-[#FF6B6B]" },
   unusual:        { Icon: AlertCircle,  color: "#F59E0B", border: "border-l-[#F59E0B]" },
   milestone:      { Icon: Star,         color: "#06D6A0", border: "border-l-[#06D6A0]" },
-  mission:        { Icon: Zap,          color: "#00B4D8", border: "border-l-[#00B4D8]" },
+  mission:        { Icon: Zap,          color: "#00DEFA", border: "border-l-[#00DEFA]" },
 };
 
 function AlertsFeed() {
@@ -94,7 +94,7 @@ function AlertsFeed() {
       <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">Smart Alerts</p>
       <div className="space-y-2">
         {MOCK_ALERTS.map((alert) => {
-          const cfg = ALERT_CFG[alert.type] ?? { Icon: AlertCircle, color: "#5C6B8A", border: "border-l-border" };
+          const cfg = ALERT_CFG[alert.type] ?? { Icon: AlertCircle, color: "#5A7A7A", border: "border-l-border" };
           return (
             <div
               key={alert.id}
@@ -122,9 +122,9 @@ function WeeklyReport() {
   ];
 
   return (
-    <div className="bg-card rounded-2xl border border-[#1E3A8A]/40 p-5">
+    <div className="bg-card rounded-2xl border border-[#003841]/40 p-5">
       <div className="flex justify-between items-center mb-4">
-        <p className="text-xs font-bold text-[#00B4D8] uppercase tracking-wider">Εβδομαδιαία Έκθεση</p>
+        <p className="text-xs font-bold text-[#00DEFA] uppercase tracking-wider">Εβδομαδιαία Έκθεση</p>
         <p className="text-[10px] text-muted-foreground">21–27 Μαρ 2025</p>
       </div>
       <div className="space-y-3">
@@ -150,7 +150,7 @@ function WeeklyReport() {
       </div>
       <button
         type="button"
-        className="mt-4 w-full text-xs text-[#00B4D8] font-semibold py-2.5 rounded-xl bg-[#00B4D8]/10 hover:bg-[#00B4D8]/20 transition-colors"
+        className="mt-4 w-full text-xs text-[#00DEFA] font-semibold py-2.5 rounded-xl bg-[#00DEFA]/10 hover:bg-[#00DEFA]/20 transition-colors"
       >
         Αναλυτική έκθεση (PDF) →
       </button>

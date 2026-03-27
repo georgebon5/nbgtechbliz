@@ -8,7 +8,7 @@ import { Plus, Users, Heart, Trophy, Flame, Target, Gamepad2, Bike, Plane, Globe
 const MOCK_GOALS = [
   { id: 1, Icon: Gamepad2, title: "PlayStation 5",      target: 250, saved: 87.5, deadline: "Ιούν 2026", color: "#818CF8" },
   { id: 2, Icon: Bike,     title: "Ποδήλατο",           target: 180, saved: 180,  deadline: "Μαρ 2026",  color: "#06D6A0", completed: true },
-  { id: 3, Icon: Plane,    title: "Εκδρομή καλοκαίρι",  target: 150, saved: 30,   deadline: "Αυγ 2026",  color: "#00B4D8" },
+  { id: 3, Icon: Plane,    title: "Εκδρομή καλοκαίρι",  target: 150, saved: 30,   deadline: "Αυγ 2026",  color: "#00DEFA" },
 ];
 
 const MOCK_SQUAD = [
@@ -203,7 +203,7 @@ export default function GoalsPage() {
             key={t.id} type="button"
             onClick={() => setTab(t.id)}
             className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
-              tab === t.id ? "bg-[#1E3A8A] text-white shadow" : "text-muted-foreground hover:text-white"
+              tab === t.id ? "bg-[#003841] text-white shadow" : "text-muted-foreground hover:text-white"
             }`}
           >
             <t.TabIcon className="w-3.5 h-3.5" />

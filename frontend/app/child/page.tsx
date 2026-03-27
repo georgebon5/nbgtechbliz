@@ -1,8 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Flame, Star, ChevronRight, RotateCcw, Zap, TrendingUp, ShoppingBag, Gamepad2, Bus, Gift, Shirt, Target, BookOpen, Snowflake, PiggyBank, Leaf, Send, Clock } from "lucide-react";
+import {
+  Flame, Star, RotateCcw, Zap, TrendingUp, ShoppingBag,
+  Gamepad2, Bus, Gift, Shirt, Target, PiggyBank, Leaf,
+  Send, Clock, X, Check,
+} from "lucide-react";
 import Link from "next/link";
+
+// ─── Data ─────────────────────────────────────────────────────────────────────
 
 const ACCOUNT = {
   totalBalance: 124.5,
@@ -12,10 +18,10 @@ const ACCOUNT = {
   level: 4, levelName: "Goal Setter",
   streak: 5, coins: 280,
   buckets: [
-    { id: "spend",  Icon: ShoppingBag, label: "Ξοδεύω",     amount: 77.19, pct: 62, color: "#F5C842",  glow: "rgba(245,200,66,0.15)" },
-    { id: "save",   Icon: PiggyBank,   label: "Αποταμιεύω", amount: 38.60, pct: 31, color: "#10B981",  glow: "rgba(16,185,129,0.15)" },
-    { id: "give",   Icon: Leaf,        label: "Προσφέρω",   amount:  8.71, pct:  7, color: "#818CF8",  glow: "rgba(129,140,248,0.15)" },
-    { id: "invest", Icon: TrendingUp,  label: "Επενδύω",    amount:  0.00, pct:  0, color: "#00B4D8",  glow: "rgba(0,180,216,0.15)", navOnly: true },
+    { id: "spend",  Icon: ShoppingBag, label: "Ξοδεύω",     amount: 77.19, pct: 62, color: "#F59E0B" },
+    { id: "save",   Icon: PiggyBank,   label: "Αποταμιεύω", amount: 38.60, pct: 31, color: "#10B981" },
+    { id: "give",   Icon: Leaf,        label: "Προσφέρω",   amount:  8.71, pct:  7, color: "#818CF8" },
+    { id: "invest", Icon: TrendingUp,  label: "Επενδύω",    amount:  0.00, pct:  0, color: "#00D4E0", navOnly: true },
   ],
 };
 
@@ -35,38 +41,52 @@ const TRANSACTIONS = [
   { id: 5, merchant: "Zara",              amount: -12.0, time: "Πέμ 15:45",     category: "Shopping" },
 ];
 
+const SPENDING_BREAKDOWN = [
+  { label: "Shopping",   amount: 12.00, color: "#F43F5E" },
+  { label: "Gaming",     amount: 9.99,  color: "#818CF8" },
+  { label: "Φαγητό",    amount: 4.50,  color: "#F59E0B" },
+  { label: "Μεταφορές", amount: 1.50,  color: "#10B981" },
+];
+
 const MISSION = { title: "Ο Σόλων και η Αποταμίευση", xpReward: 100, coinReward: 20, progress: 2, total: 5, expires: "3 ώρες" };
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function polarToXY(cx: number, cy: number, r: number, angleDeg: number) {
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+}
+
+function donutPath(cx: number, cy: number, R: number, r: number, startDeg: number, endDeg: number) {
+  const s = polarToXY(cx, cy, R, startDeg);
+  const e = polarToXY(cx, cy, R, endDeg);
+  const si = polarToXY(cx, cy, r, startDeg);
+  const ei = polarToXY(cx, cy, r, endDeg);
+  const large = endDeg - startDeg > 180 ? 1 : 0;
+  return `M ${s.x} ${s.y} A ${R} ${R} 0 ${large} 1 ${e.x} ${e.y} L ${ei.x} ${ei.y} A ${r} ${r} 0 ${large} 0 ${si.x} ${si.y} Z`;
+}
+
+// ─── Components ───────────────────────────────────────────────────────────────
 
 function HeroCard() {
   const [flipped, setFlipped] = useState(false);
   const xpPct = Math.round((ACCOUNT.xp / ACCOUNT.xpNextLevel) * 100);
 
   return (
-    <div className="relative animate-float" style={{ perspective: "1200px" }}
-      onClick={() => setFlipped(f => !f)}>
-      {/* Glow halo behind card */}
-      <div className="absolute -inset-3 rounded-3xl opacity-60 blur-2xl pointer-events-none"
-        style={{ background: "linear-gradient(135deg, rgba(0,48,135,0.5) 0%, rgba(0,180,216,0.3) 100%)" }} />
+    <div className="relative animate-float" style={{ perspective: "1200px" }} onClick={() => setFlipped(f => !f)}>
+      <div className="absolute -inset-3 rounded-3xl opacity-50 blur-2xl pointer-events-none"
+        style={{ background: "linear-gradient(135deg, rgba(0,46,57,0.4) 0%, rgba(0,212,224,0.25) 100%)" }} />
 
       <div className="relative cursor-pointer h-52 transition-transform duration-700"
         style={{ transformStyle: "preserve-3d", transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}>
 
         {/* FRONT */}
-        <div className="absolute inset-0 rounded-3xl overflow-hidden shadow-2xl"
-          style={{
-            backfaceVisibility: "hidden",
-            background: "linear-gradient(135deg, #003087 0%, #1E4FC2 45%, #0077A8 75%, #00B4D8 100%)",
-          }}>
-          {/* Shimmer sweep */}
+        <div className="absolute inset-0 rounded-3xl overflow-hidden shadow-xl"
+          style={{ backfaceVisibility: "hidden", background: "linear-gradient(135deg, #002E39 0%, #005F6B 45%, #007B85 75%, #00D4E0 100%)" }}>
           <div className="shimmer-overlay" />
-          {/* Subtle circles */}
           <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full opacity-10"
             style={{ background: "radial-gradient(circle, white 0%, transparent 70%)" }} />
-          <div className="absolute -bottom-10 -left-10 w-48 h-48 rounded-full opacity-8"
-            style={{ background: "radial-gradient(circle, white 0%, transparent 70%)" }} />
-
           <div className="relative z-10 h-full flex flex-col justify-between p-6">
-            {/* Top row */}
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-[11px] text-white/60 font-bold uppercase tracking-widest">Συνολικό υπόλοιπο</p>
@@ -77,16 +97,12 @@ function HeroCard() {
                 <div className="text-white/70 italic font-bold text-sm mt-0.5">VISA</div>
               </div>
             </div>
-            {/* Chip */}
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-6 rounded-md grid grid-cols-2 gap-0.5 p-0.5"
-                style={{ background: "linear-gradient(135deg, #F5C842, #d97706)" }}>
-                {[...Array(4)].map((_, i) => (
-                  <div key={i} className="rounded-sm opacity-60" style={{ background: "rgba(0,0,0,0.3)" }} />
-                ))}
-              </div>
+            <div className="w-9 h-6 rounded-md grid grid-cols-2 gap-0.5 p-0.5"
+              style={{ background: "linear-gradient(135deg, #F5C842, #d97706)" }}>
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="rounded-sm opacity-60" style={{ background: "rgba(0,0,0,0.3)" }} />
+              ))}
             </div>
-            {/* Bottom row */}
             <div className="flex items-end justify-between">
               <p className="text-white/50 font-mono text-sm tracking-widest">{ACCOUNT.cardMasked}</p>
               <div className="flex items-center gap-1.5">
@@ -98,12 +114,8 @@ function HeroCard() {
         </div>
 
         {/* BACK */}
-        <div className="absolute inset-0 rounded-3xl overflow-hidden shadow-2xl p-6 flex flex-col justify-between"
-          style={{
-            backfaceVisibility: "hidden",
-            transform: "rotateY(180deg)",
-            background: "linear-gradient(135deg, #F5C842 0%, #d97706 100%)",
-          }}>
+        <div className="absolute inset-0 rounded-3xl overflow-hidden shadow-xl p-6 flex flex-col justify-between"
+          style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)", background: "linear-gradient(135deg, #F5C842 0%, #d97706 100%)" }}>
           <div className="flex items-center gap-2">
             <Zap className="w-5 h-5 text-white" />
             <span className="text-white font-black">Level {ACCOUNT.level} — {ACCOUNT.levelName}</span>
@@ -120,7 +132,7 @@ function HeroCard() {
         </div>
       </div>
 
-      <div className="flex items-center gap-1 text-[#5C6B8A] text-[10px] mt-2 justify-end pr-1">
+      <div className="flex items-center gap-1 text-[10px] mt-2 justify-end pr-1" style={{ color: "#5A7A7A" }}>
         <RotateCcw className="w-3 h-3" /><span>tap</span>
       </div>
     </div>
@@ -129,40 +141,85 @@ function HeroCard() {
 
 function StatsPills() {
   const pills = [
-    { icon: <Flame className="w-4 h-4" />, val: `${ACCOUNT.streak}`, label: "Streak", color: "#F5C842" },
-    { icon: <TrendingUp className="w-4 h-4" />, val: `Lvl ${ACCOUNT.level}`, label: ACCOUNT.levelName, color: "#00B4D8" },
-    { icon: <Star className="w-4 h-4 fill-current" />, val: `${ACCOUNT.coins}`, label: "Coins", color: "#818CF8" },
+    { icon: <Flame className="w-4 h-4" />,               val: `${ACCOUNT.streak}`,   label: "Streak",          color: "#F59E0B" },
+    { icon: <TrendingUp className="w-4 h-4" />,           val: `Lvl ${ACCOUNT.level}`, label: ACCOUNT.levelName, color: "#00D4E0" },
+    { icon: <Star className="w-4 h-4 fill-current" />,    val: `${ACCOUNT.coins}`,    label: "Coins",           color: "#818CF8" },
   ];
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+    <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
       {pills.map((p, i) => (
         <div key={i} className="flex items-center gap-2 px-4 py-2.5 rounded-2xl flex-shrink-0 animate-fade-up"
-          style={{
-            background: `${p.color}14`,
-            border: `1px solid ${p.color}30`,
-            animationDelay: `${i * 0.06}s`,
-          }}>
+          style={{ background: `${p.color}14`, border: `1.5px solid ${p.color}35`, animationDelay: `${i * 0.06}s` }}>
           <span style={{ color: p.color }}>{p.icon}</span>
           <div>
-            <p className="text-white font-black text-sm leading-none">{p.val}</p>
-            <p className="text-[10px] font-semibold mt-0.5" style={{ color: p.color + "AA" }}>{p.label}</p>
+            <p className="font-black text-sm leading-none" style={{ color: "#002E39" }}>{p.val}</p>
+            <p className="text-[10px] font-semibold mt-0.5" style={{ color: p.color }}>{p.label}</p>
           </div>
         </div>
       ))}
-      {/* Health score pill */}
+      {/* Health score */}
       <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl flex-shrink-0 animate-fade-up"
-        style={{ background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.2)", animationDelay: "0.18s" }}>
+        style={{ background: "rgba(16,185,129,0.08)", border: "1.5px solid rgba(16,185,129,0.25)", animationDelay: "0.18s" }}>
         <div className="w-8 h-8 flex items-center justify-center relative">
           <svg viewBox="0 0 36 36" className="w-8 h-8 -rotate-90">
-            <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(16,185,129,0.2)" strokeWidth="3" />
+            <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(16,185,129,0.15)" strokeWidth="3" />
             <circle cx="18" cy="18" r="15" fill="none" stroke="#10B981" strokeWidth="3"
               strokeDasharray={`${(ACCOUNT.healthScore / 100) * 94} 94`} strokeLinecap="round" />
           </svg>
-          <span className="absolute text-[9px] font-black text-white">{ACCOUNT.healthScore}</span>
+          <span className="absolute text-[9px] font-black" style={{ color: "#002E39" }}>{ACCOUNT.healthScore}</span>
         </div>
         <div>
-          <p className="text-white font-black text-sm leading-none">Health</p>
-          <p className="text-[10px] font-semibold mt-0.5" style={{ color: "#10B981AA" }}>Score</p>
+          <p className="font-black text-sm leading-none" style={{ color: "#002E39" }}>Health</p>
+          <p className="text-[10px] font-semibold mt-0.5" style={{ color: "#10B981" }}>Score</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SpendingPie() {
+  const total = SPENDING_BREAKDOWN.reduce((s, c) => s + c.amount, 0);
+  const cx = 60, cy = 60, R = 52, r = 34;
+  let deg = 0;
+
+  const segments = SPENDING_BREAKDOWN.map((seg) => {
+    const sweep = (seg.amount / total) * 360;
+    const start = deg;
+    deg += sweep;
+    return { ...seg, path: donutPath(cx, cy, R, r, start, deg - 0.5), pct: Math.round((seg.amount / total) * 100) };
+  });
+
+  return (
+    <div className="rounded-2xl p-4 border animate-fade-up" style={{ background: "#FFFFFF", borderColor: "rgba(0,46,57,0.1)" }}>
+      <p className="text-[11px] font-bold uppercase tracking-widest mb-4" style={{ color: "#5A7A7A" }}>Ανάλυση Δαπανών</p>
+      <div className="flex items-center gap-5">
+        {/* Donut */}
+        <div className="relative flex-shrink-0">
+          <svg viewBox="0 0 120 120" width="120" height="120">
+            {segments.map((s, i) => (
+              <path key={i} d={s.path} fill={s.color} />
+            ))}
+            {/* Center hole */}
+            <circle cx="60" cy="60" r="32" fill="white" />
+            <text x="60" y="54" textAnchor="middle" fill="#5A7A7A" style={{ fontSize: 8, fontWeight: 700 }}>Δαπάνες</text>
+            <text x="60" y="68" textAnchor="middle" fill="#002E39" style={{ fontSize: 13, fontWeight: 900 }}>€{total.toFixed(2)}</text>
+          </svg>
+        </div>
+
+        {/* Legend */}
+        <div className="flex flex-col gap-2.5 flex-1 min-w-0">
+          {segments.map((s) => (
+            <div key={s.label} className="flex items-center gap-2">
+              <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: s.color }} />
+              <span className="text-xs font-semibold flex-1" style={{ color: "#5A7A7A" }}>{s.label}</span>
+              <span className="text-xs font-extrabold" style={{ color: "#002E39" }}>€{s.amount.toFixed(2)}</span>
+              <span className="text-[10px] font-bold w-7 text-right" style={{ color: s.color }}>{s.pct}%</span>
+            </div>
+          ))}
+          <div className="mt-1 pt-2 flex items-center justify-between" style={{ borderTop: "1px solid rgba(0,46,57,0.08)" }}>
+            <span className="text-[10px] font-semibold" style={{ color: "#5A7A7A" }}>Σύνολο δαπανών</span>
+            <span className="text-xs font-extrabold" style={{ color: "#F43F5E" }}>−€{total.toFixed(2)}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -172,62 +229,33 @@ function StatsPills() {
 function BucketsGrid() {
   return (
     <div>
-      <p className="text-[11px] font-bold uppercase tracking-widest mb-3" style={{ color: "#5C6B8A" }}>Οι κουβάδες μου</p>
+      <p className="text-[11px] font-bold uppercase tracking-widest mb-3" style={{ color: "#5A7A7A" }}>Οι κουβάδες μου</p>
       <div className="grid grid-cols-2 gap-3">
         {ACCOUNT.buckets.map((b, i) => (
           <div key={b.id} className="rounded-2xl p-4 animate-fade-up"
             style={{
-              background: `linear-gradient(135deg, ${b.color}0A 0%, ${b.color}18 100%)`,
-              border: `1px solid ${b.color}25`,
-              boxShadow: `0 4px 20px ${b.glow}`,
+              background: `${b.color}0D`,
+              border: `1.5px solid ${b.color}30`,
               animationDelay: `${i * 0.06}s`,
             }}>
             <div className="flex items-center justify-between mb-3">
-              <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: `${b.color}22` }}>
+              <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: `${b.color}20` }}>
                 <b.Icon className="w-4 h-4" style={{ color: b.color }} />
               </div>
               {b.navOnly && (
                 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full"
-                  style={{ background: `${b.color}20`, color: b.color }}>13+</span>
+                  style={{ background: `${b.color}18`, color: b.color }}>13+</span>
               )}
             </div>
-            <p className="text-xl font-black text-white">€{b.amount.toFixed(2).replace(".", ",")}</p>
-            <p className="text-[11px] font-semibold mb-2.5" style={{ color: b.color + "99" }}>{b.label}</p>
-            <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.06)" }}>
+            <p className="text-xl font-black" style={{ color: "#002E39" }}>€{b.amount.toFixed(2).replace(".", ",")}</p>
+            <p className="text-[11px] font-semibold mb-2.5" style={{ color: b.color }}>{b.label}</p>
+            <div className="h-1.5 rounded-full overflow-hidden" style={{ background: `${b.color}15` }}>
               <div className="h-full rounded-full transition-all duration-700" style={{ width: `${b.pct}%`, background: b.color }} />
             </div>
-            <p className="text-[10px] font-bold mt-1" style={{ color: b.color + "88" }}>{b.pct}%</p>
+            <p className="text-[10px] font-bold mt-1" style={{ color: b.color }}>{b.pct}%</p>
           </div>
         ))}
       </div>
-    </div>
-  );
-}
-
-function QuickActions() {
-  const actions = [
-    { Icon: Send,      label: "Ζήτα",   href: "/child/card",    color: "#F5C842" },
-    { Icon: Target,    label: "Στόχοι", href: "/child/goals",   color: "#818CF8" },
-    { Icon: BookOpen,  label: "Μάθε",   href: "/child/academy", color: "#10B981" },
-    { Icon: Snowflake, label: "Πάγωμα", href: "/child/card",    color: "#00B4D8" },
-  ];
-  return (
-    <div className="grid grid-cols-4 gap-2.5">
-      {actions.map((a, i) => (
-        <Link key={a.label} href={a.href}>
-          <div className="press flex flex-col items-center gap-2 py-3.5 rounded-2xl animate-fade-up transition-all duration-200 hover:scale-[1.04]"
-            style={{
-              background: `${a.color}0D`,
-              border: `1px solid ${a.color}22`,
-              animationDelay: `${i * 0.05}s`,
-            }}>
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: `${a.color}20` }}>
-              <a.Icon className="w-4 h-4" style={{ color: a.color }} />
-            </div>
-            <span className="text-[10px] font-bold" style={{ color: a.color + "CC" }}>{a.label}</span>
-          </div>
-        </Link>
-      ))}
     </div>
   );
 }
@@ -237,7 +265,7 @@ function MissionCard() {
   return (
     <Link href="/child/academy">
       <div className="press relative rounded-2xl p-5 overflow-hidden animate-fade-up transition-all duration-200 hover:scale-[1.015]"
-        style={{ background: "linear-gradient(135deg, #003087 0%, #1E4FC2 60%, #0077A8 100%)", boxShadow: "0 8px 30px rgba(0,48,135,0.4)" }}>
+        style={{ background: "linear-gradient(135deg, #002E39 0%, #005F6B 60%, #007B85 100%)", boxShadow: "0 8px 24px rgba(0,46,57,0.25)" }}>
         <div className="shimmer-overlay" />
         <div className="relative z-10">
           <div className="flex items-start justify-between gap-2 mb-3">
@@ -253,7 +281,7 @@ function MissionCard() {
           </div>
           <div className="flex items-center gap-3 mb-3">
             <span className="text-xs font-bold px-2.5 py-1 rounded-full" style={{ background: "rgba(16,185,129,0.2)", color: "#10B981" }}>+{MISSION.xpReward} XP</span>
-            <span className="text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1" style={{ background: "rgba(245,200,66,0.2)", color: "#F5C842" }}>
+            <span className="text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1" style={{ background: "rgba(245,158,11,0.2)", color: "#F59E0B" }}>
               <Star className="w-3 h-3 fill-current" />+{MISSION.coinReward} coins
             </span>
           </div>
@@ -261,7 +289,7 @@ function MissionCard() {
             <span>{MISSION.progress}/{MISSION.total} βήματα</span><span>{pct}%</span>
           </div>
           <div className="h-2 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.15)" }}>
-            <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "linear-gradient(90deg, #F5C842, #10B981)" }} />
+            <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "linear-gradient(90deg, #F59E0B, #10B981)" }} />
           </div>
         </div>
       </div>
@@ -273,24 +301,25 @@ function TransactionList() {
   return (
     <div>
       <div className="flex justify-between items-center mb-3">
-        <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: "#5C6B8A" }}>Τελευταίες κινήσεις</p>
-        <Link href="/child/stats" className="text-xs font-bold" style={{ color: "#00B4D8" }}>Όλες →</Link>
+        <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: "#5A7A7A" }}>Τελευταίες κινήσεις</p>
+        <Link href="/child/stats" className="text-xs font-bold" style={{ color: "#00D4E0" }}>Όλες →</Link>
       </div>
-      <div className="rounded-2xl overflow-hidden" style={{ border: "1px solid rgba(255,255,255,0.07)", background: "#0F1629" }}>
+      <div className="rounded-2xl overflow-hidden" style={{ border: "1px solid rgba(0,46,57,0.1)", background: "#FFFFFF" }}>
         {TRANSACTIONS.map((tx, i) => {
           const TxIcon = TX_ICON[tx.category] ?? ShoppingBag;
           return (
             <div key={tx.id} className="flex items-center gap-3 px-4 py-3.5"
-              style={{ borderBottom: i < TRANSACTIONS.length - 1 ? "1px solid rgba(255,255,255,0.05)" : undefined }}>
+              style={{ borderBottom: i < TRANSACTIONS.length - 1 ? "1px solid rgba(0,46,57,0.06)" : undefined }}>
               <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                style={{ background: "rgba(255,255,255,0.05)" }}>
-                <TxIcon className="w-4 h-4" style={{ color: "#5C6B8A" }} />
+                style={{ background: "rgba(0,46,57,0.05)" }}>
+                <TxIcon className="w-4 h-4" style={{ color: "#5A7A7A" }} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-white truncate">{tx.merchant}</p>
-                <p className="text-[11px] font-semibold" style={{ color: "#5C6B8A" }}>{tx.time} · {tx.category}</p>
+                <p className="text-sm font-bold truncate" style={{ color: "#162020" }}>{tx.merchant}</p>
+                <p className="text-[11px] font-semibold" style={{ color: "#5A7A7A" }}>{tx.time} · {tx.category}</p>
               </div>
-              <p className="text-sm font-black flex-shrink-0" style={{ color: tx.amount > 0 ? "#10B981" : "#EEF2FF" }}>
+              <p className="text-sm font-black flex-shrink-0"
+                style={{ color: tx.amount > 0 ? "#059669" : "#EF4444" }}>
                 {tx.amount > 0 ? "+" : ""}€{Math.abs(tx.amount).toFixed(2).replace(".", ",")}
               </p>
             </div>
@@ -301,15 +330,134 @@ function TransactionList() {
   );
 }
 
+// ─── Request Modal ─────────────────────────────────────────────────────────────
+
+const QUICK_AMOUNTS = [5, 10, 15, 20];
+
+function RequestMoneyModal({ onClose }: { onClose: () => void }) {
+  const [amount, setAmount] = useState<number | "">("");
+  const [reason, setReason] = useState("");
+  const [sent, setSent] = useState(false);
+
+  function handleSend() {
+    if (!amount || Number(amount) <= 0) return;
+    setSent(true);
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div className="w-full max-w-[430px] rounded-3xl p-6 flex flex-col gap-5 border border-white/10 animate-fade-up"
+        style={{ background: "#002E39" }}>
+        {!sent ? (
+          <>
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-extrabold text-white">Ζητά χρήματα</h3>
+              <button type="button" onClick={onClose} className="text-white/40 hover:text-white">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs text-white/50 -mt-2">Στείλε αίτημα στον γονέα σου</p>
+
+            <div className="flex gap-2 flex-wrap">
+              {QUICK_AMOUNTS.map((v) => (
+                <button key={v} type="button" onClick={() => setAmount(v)}
+                  className="px-4 py-1.5 rounded-full text-sm font-bold transition-all border"
+                  style={amount === v
+                    ? { background: "#00D4E0", borderColor: "#00D4E0", color: "#002E39" }
+                    : { background: "rgba(255,255,255,0.07)", borderColor: "rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.6)" }}>
+                  €{v}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 rounded-2xl px-4 py-3 border" style={{ background: "rgba(255,255,255,0.07)", borderColor: "rgba(255,255,255,0.12)" }}>
+              <span className="text-white font-extrabold text-xl">€</span>
+              <input type="number" placeholder="Άλλο ποσό..."
+                value={amount}
+                onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))}
+                className="flex-1 bg-transparent text-white font-bold text-xl outline-none placeholder:text-white/20" />
+            </div>
+
+            <textarea rows={2} placeholder="Γιατί χρειάζεσαι τα χρήματα; (προαιρετικό)"
+              value={reason} onChange={(e) => setReason(e.target.value)}
+              className="rounded-2xl px-4 py-3 text-sm text-white placeholder:text-white/25 border outline-none resize-none"
+              style={{ background: "rgba(255,255,255,0.07)", borderColor: "rgba(255,255,255,0.12)" }} />
+
+            <div className="flex gap-3">
+              <button type="button" onClick={onClose}
+                className="flex-1 py-3 rounded-2xl text-sm font-bold text-white/60 hover:text-white transition-colors border border-white/15">
+                Ακύρωση
+              </button>
+              <button type="button" onClick={handleSend}
+                disabled={!amount || Number(amount) <= 0}
+                className="flex-1 py-3 rounded-2xl text-sm font-extrabold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                style={{ background: "#00D4E0", color: "#002E39" }}>
+                <Send className="w-4 h-4" /> Αποστολή
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex flex-col items-center gap-4 py-4">
+              <div className="w-16 h-16 rounded-full flex items-center justify-center"
+                style={{ background: "rgba(16,185,129,0.2)" }}>
+                <Check className="w-8 h-8 text-emerald-400" />
+              </div>
+              <div className="text-center">
+                <p className="text-xl font-extrabold text-white">Στάλθηκε!</p>
+                <p className="text-sm text-white/50 mt-1">
+                  Το αίτημα για <span className="text-white font-bold">€{amount}</span> εστάλη στον γονέα σου
+                </p>
+              </div>
+            </div>
+            <button type="button" onClick={onClose}
+              className="w-full py-3 rounded-2xl text-sm font-extrabold text-[#002E39]"
+              style={{ background: "#00D4E0" }}>
+              Τέλεια!
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function QuickActions({ onRequestMoney }: { onRequestMoney: () => void }) {
+  return (
+    <div className="grid grid-cols-3 gap-3">
+      {[
+        { label: "Ζητά",        Icon: Send,     action: onRequestMoney, color: "#002E39" },
+        { label: "Αποταμίευση", Icon: PiggyBank, action: undefined,      color: "#10B981" },
+        { label: "Δωρεά",       Icon: Leaf,      action: undefined,      color: "#818CF8" },
+      ].map(({ label, Icon, action, color }) => (
+        <button key={label} type="button" onClick={action}
+          className="press flex flex-col items-center gap-2 rounded-2xl py-4 bg-white transition-all shadow-sm hover:shadow-md"
+          style={{ border: `1.5px solid ${color}22` }}>
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: `${color}12` }}>
+            <Icon className="w-5 h-5" style={{ color }} />
+          </div>
+          <span className="text-xs font-bold" style={{ color }}>{label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ─── Page ──────────────────────────────────────────────────────────────────────
+
 export default function ChildHome() {
+  const [showRequest, setShowRequest] = useState(false);
+
   return (
     <div className="py-4 space-y-5 animate-fade-up">
       <HeroCard />
       <StatsPills />
-      <QuickActions />
+      <QuickActions onRequestMoney={() => setShowRequest(true)} />
+      <SpendingPie />
       <BucketsGrid />
       <MissionCard />
       <TransactionList />
+      {showRequest && <RequestMoneyModal onClose={() => setShowRequest(false)} />}
     </div>
   );
 }
