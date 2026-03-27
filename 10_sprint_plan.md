@@ -41,7 +41,7 @@ Reference files: [επικόλλησε σχετικό spec]
 Stack: Node.js/TypeScript + PostgreSQL + Flutter"
 ```
 
----
+--
 
 ## SPRINT 0 — Design Foundation (1 εβδομάδα)
 
