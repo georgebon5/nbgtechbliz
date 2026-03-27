@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { Snowflake, Send, ChevronRight, TrendingUp, Flame } from "lucide-react";
+import { Snowflake, Send, ChevronRight, TrendingUp, Flame, AlertTriangle, Star, Zap, AlertCircle, ShoppingBag } from "lucide-react";
 import { MOCK_CHILDREN, MOCK_ALERTS, type Child, type CardStatus } from "@/lib/mock-data";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -57,8 +57,8 @@ function ChildDetailDrawer({
         <div className="grid grid-cols-3 gap-3 mb-5">
           {[
             { label: "Σήμερα", value: `€${child.spendingToday.toFixed(2)}`, sub: `/ €${child.spendingLimit}` },
-            { label: "Missions", value: child.missionsCompleted.toString(), sub: "✅ εβδ." },
-            { label: "Streak", value: `${child.streakDays}`, sub: "🔥 μέρες" },
+            { label: "Missions", value: child.missionsCompleted.toString(), sub: "εβδ." },
+            { label: "Streak", value: `${child.streakDays}`, sub: "μέρες" },
           ].map((s) => (
             <div key={s.label} className="bg-muted rounded-2xl p-3 text-center">
               <p className="text-lg font-extrabold text-white">{s.value}<span className="text-xs text-muted-foreground font-normal ml-0.5">{s.sub}</span></p>
@@ -72,7 +72,7 @@ function ChildDetailDrawer({
         <div className="space-y-2 mb-5">
           {child.buckets.map((b) => (
             <div key={b.id} className="flex items-center gap-3">
-              <span className="text-lg w-7">{b.emoji}</span>
+              <div className="w-3 h-3 rounded-full shrink-0 mt-0.5" style={{ backgroundColor: b.color }} />
               <div className="flex-1">
                 <div className="flex justify-between text-xs mb-1">
                   <span className="text-white font-semibold">{b.label}</span>
@@ -91,7 +91,9 @@ function ChildDetailDrawer({
         <div className="bg-muted rounded-2xl overflow-hidden mb-5">
           {child.recentTransactions.map((tx, i) => (
             <div key={tx.id} className={`flex items-center gap-3 px-4 py-3 ${i < child.recentTransactions.length - 1 ? "border-b border-border" : ""}`}>
-              <span className="text-xl w-8 text-center">{tx.emoji}</span>
+              <div className="w-8 h-8 rounded-xl bg-muted flex items-center justify-center shrink-0">
+                <ShoppingBag className="w-4 h-4 text-muted-foreground" />
+              </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-bold text-white truncate">{tx.merchant}</p>
                 <p className="text-[10px] text-muted-foreground">{tx.time}</p>
@@ -202,20 +204,30 @@ function ChildCard({ child, onSelect }: { child: Child; onSelect: () => void }) 
 
 // ─── Alerts Feed ─────────────────────────────────────────────────────────────
 
+const ALERT_ICON: Record<string, { Icon: React.ElementType; color: string }> = {
+  limit_exceeded: { Icon: AlertTriangle, color: "#FF6B6B" },
+  unusual:        { Icon: AlertCircle,  color: "#F59E0B" },
+  milestone:      { Icon: Star,         color: "#06D6A0" },
+  mission:        { Icon: Zap,          color: "#00B4D8" },
+};
+
 function AlertsFeed() {
   return (
     <div>
       <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">Smart Alerts</p>
       <div className="bg-card rounded-2xl border border-border overflow-hidden">
-        {MOCK_ALERTS.map((alert, i) => (
-          <div key={alert.id} className={`flex items-start gap-3 px-4 py-3 ${i < MOCK_ALERTS.length - 1 ? "border-b border-border" : ""}`}>
-            <span className="text-xl mt-0.5">{alert.emoji}</span>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm text-white font-semibold leading-snug">{alert.message}</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">{alert.time}</p>
+        {MOCK_ALERTS.map((alert, i) => {
+          const cfg = ALERT_ICON[alert.type] ?? { Icon: AlertCircle, color: "#5C6B8A" };
+          return (
+            <div key={alert.id} className={`flex items-start gap-3 px-4 py-3 ${i < MOCK_ALERTS.length - 1 ? "border-b border-border" : ""}`}>
+              <cfg.Icon className="w-4 h-4 mt-0.5 shrink-0" style={{ color: cfg.color }} />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-white font-semibold leading-snug">{alert.message}</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">{alert.time}</p>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -234,9 +246,9 @@ function WeeklyReport() {
         <div key={c.id} className="flex items-center gap-2 py-2 border-t border-border first:border-t-0">
           <span className="font-bold text-sm text-white w-14">{c.name}</span>
           <div className="flex gap-3 text-xs text-muted-foreground flex-wrap">
-            <span className="text-[#FF6B6B]">💸 €{c.spendingToday}</span>
-            <span className="text-[#06D6A0]">🏦 €{c.buckets[1].amount.toFixed(0)}</span>
-            <span className="text-[#F59E0B]">{c.missionsCompleted} missions ✅</span>
+            <span className="text-[#FF6B6B]">Δαπάνες €{c.spendingToday}</span>
+            <span className="text-[#06D6A0]">Αποτ. €{c.buckets[1].amount.toFixed(0)}</span>
+            <span className="text-[#F59E0B]">{c.missionsCompleted} missions</span>
           </div>
         </div>
       ))}

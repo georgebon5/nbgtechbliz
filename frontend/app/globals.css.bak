@@ -1,0 +1,66 @@
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@layer base {
+  :root {
+    /* NBG Dark Theme — mandatory per spec */
+    --background: #0A0E1A;
+    --foreground: #F1F5F9;
+    --card: #141828;
+    --card-foreground: #F1F5F9;
+    --popover: #141828;
+    --popover-foreground: #F1F5F9;
+
+    /* Primary = NBG Navy */
+    --primary: #1E3A8A;
+    --primary-foreground: #FFFFFF;
+
+    /* Secondary = Gold accent */
+    --secondary: #F59E0B;
+    --secondary-foreground: #0A0E1A;
+
+    --muted: #1E2235;
+    --muted-foreground: #8892A4;
+    --accent: #1E2235;
+    --accent-foreground: #F1F5F9;
+    --destructive: #FF6B6B;
+    --border: #2A2F45;
+    --input: #1E2235;
+    --ring: #1E3A8A;
+    --radius: 1rem;
+  }
+
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Nunito", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}

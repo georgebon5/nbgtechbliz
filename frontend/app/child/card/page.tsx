@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Snowflake, Eye, EyeOff, Pencil, Check, X, ShieldCheck, Zap } from "lucide-react";
+import { Snowflake, Eye, EyeOff, Pencil, Check, X, ShieldCheck, Zap, ShoppingBag } from "lucide-react";
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
 
@@ -19,10 +19,10 @@ const MOCK_CARD = {
 };
 
 const RECENT = [
-  { emoji: "🍕", merchant: "Domino's Pizza",    amount: -4.5,  date: "Σήμερα 14:32" },
-  { emoji: "🎮", merchant: "PlayStation Store", amount: -9.99, date: "Σήμερα 10:15" },
-  { emoji: "🚌", merchant: "ΟΑΣΑ",              amount: -1.5,  date: "Χθες 08:20" },
-  { emoji: "🛍️", merchant: "Zara",              amount: -12.0, date: "Πέμ 15:45" },
+  { merchant: "Domino's Pizza",    amount: -4.5,  date: "Σήμερα 14:32" },
+  { merchant: "PlayStation Store", amount: -9.99, date: "Σήμερα 10:15" },
+  { merchant: "ΟΑΣΑ",              amount: -1.5,  date: "Χθες 08:20" },
+  { merchant: "Zara",              amount: -12.0, date: "Πέμ 15:45" },
 ];
 
 // ─── Components ───────────────────────────────────────────────────────────────
@@ -170,7 +170,7 @@ export default function CardPage() {
     <div className="py-4 flex flex-col gap-5 animate-fade-in">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-extrabold text-white mb-0.5">Κάρτα 💳</h2>
+        <h2 className="text-2xl font-extrabold text-white mb-0.5">Κάρτα</h2>
         <p className="text-muted-foreground text-sm">Virtual κάρτα & ρυθμίσεις</p>
       </div>
 
@@ -233,7 +233,9 @@ export default function CardPage() {
         <div className="flex flex-col gap-2">
           {RECENT.map((t, i) => (
             <div key={i} className="flex items-center gap-3 bg-card rounded-xl px-4 py-3 border border-border">
-              <span className="text-xl">{t.emoji}</span>
+              <div className="w-8 h-8 rounded-xl bg-muted flex items-center justify-center shrink-0">
+                <ShoppingBag className="w-4 h-4 text-muted-foreground" />
+              </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-bold text-white truncate">{t.merchant}</p>
                 <p className="text-xs text-muted-foreground">{t.date}</p>

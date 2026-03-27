@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Next Jr. by NBG</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:#06080F;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes slideInLeft{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes glow{0%,100%{box-shadow:0 0 30px rgba(0,180,216,0.2)}50%{box-shadow:0 0 60px rgba(0,180,216,0.5)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes confetti{0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1}100%{transform:translateY(-200px) rotate(720deg) scale(0);opacity:0}}
+@keyframes meshMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:0.6}}
+@keyframes cardFloat{0%,100%{transform:translateY(0) rotateX(0deg)}50%{transform:translateY(-6px) rotateX(1deg)}}
+.phone-screen{width:100%;height:100%;overflow:hidden;position:relative;}
+.screen-content{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.screen-content::-webkit-scrollbar{display:none;}
+.slide-in{animation:slideIn 0.32s cubic-bezier(0.25,0.46,0.45,0.94) both;}
+.slide-in-left{animation:slideInLeft 0.32s cubic-bezier(0.25,0.46,0.45,0.94) both;}
+.fade-in{animation:fadeIn 0.28s ease both;}
+.slide-up{animation:slideUp 0.36s cubic-bezier(0.25,0.46,0.45,0.94) both;}
+.confetti-piece{position:absolute;width:8px;height:8px;border-radius:2px;animation:confetti 0.9s ease-out forwards;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ─── MOCK DATA ────────────────────────────────────────────────────────────────
+const CHILD = {
+  name: 'Νίκος', age: 14, level: 4, xp: 1340, nextXp: 2000,
+  coins: 280, streak: 7, healthScore: 74,
+  buckets: { spend: 45.20, save: 28.00, give: 5.00, invest: 12.80 },
+  total: 91.00,
+  cardNumber: '4721',
+  cardHolder: 'ΝΙΚΟΣ ΠΑΠΑΔΟΠΟΥΛΟΣ',
+  cardExpiry: '12/27',
+  dailySpent: 14.50,
+  dailyLimit: 50,
+};
+
+const CHILD2 = { name: 'Μαρία', age: 10, level: 2, health: 55, balance: 34.50, status: 'yellow' };
+
+const TRANSACTIONS = [
+  { id:1, emoji:'🍔', merchant:'Goody\'s', amount:-4.50, date:'Σήμερα 14:32' },
+  { id:2, emoji:'💰', merchant:'Χαρτζιλίκι από Μαμά', amount:+10.00, date:'Χθες 09:00' },
+  { id:3, emoji:'🎮', merchant:'Steam Store', amount:-12.99, date:'23 Μαρ' },
+  { id:4, emoji:'📚', merchant:'Βραβείο Academy', amount:+5.00, date:'22 Μαρ' },
+  { id:5, emoji:'🚌', merchant:'ΟΑΣΑ', amount:-1.80, date:'21 Μαρ' },
+];
+
+const MISSIONS = [
+  { id:1, title:'Άνοιξε τον λογαριασμό αποταμίευσης', xp:100, done:true },
+  { id:2, title:'Αποθήκευσε €10 αυτή την εβδομάδα', xp:150, active:true, progress:60 },
+  { id:3, title:'Παρακολούθησε το βίντεο εισαγωγής', xp:100, locked:false, done:false },
+  { id:4, title:'Κάνε 3 συναλλαγές αποταμίευσης', xp:200, locked:true },
+];
+
+const GOALS = [
+  { id:1, emoji:'🎮', name:'PS5', target:500, current:175, percent:35 },
+  { id:2, emoji:'🚲', name:'Ποδήλατο', target:200, current:200, percent:100 },
+  { id:3, emoji:'✈️', name:'Εκδρομή', target:300, current:60, percent:20 },
+];
+
+const SQUAD_GOAL = {
+  emoji:'🏖️', name:'Καλοκαιρινή Εκδρομή Squad',
+  target:800, current:320, percent:40,
+  members:[
+    { name:'Ν', color:'#003087' },
+    { name:'Α', color:'#10B981' },
+    { name:'Κ', color:'#F5C842' },
+  ]
+};
+
+const NGOS = [
+  { id:1, name:'Γιατροί χωρίς Σύνορα', icon:'🏥', desc:'Ανθρωπιστική βοήθεια' },
+  { id:2, name:'Κιβωτός του Κόσμου', icon:'🌍', desc:'Παιδιά σε ανάγκη' },
+  { id:3, name:'WWF Ελλάδα', icon:'🐻', desc:'Προστασία φύσης' },
+];
+
+const SPENDING_CATS = [
+  { name:'Φαγητό & Σνακ', pct:38, color:'#F5C842' },
+  { name:'Ψυχαγωγία', pct:24, color:'#00B4D8' },
+  { name:'Μεταφορές', pct:18, color:'#10B981' },
+  { name:'Ρουχισμός', pct:12, color:'#A78BFA' },
+  { name:'Άλλα', pct:8, color:'#6B7A99' },
+];
+
+const WEEKLY = [
+  { day:'Δε', val:8 }, { day:'Τρ', val:22 }, { day:'Τε', val:5 },
+  { day:'Πε', val:18 }, { day:'Πα', val:35 }, { day:'Σα', val:14 }, { day:'Κυ', val:7 },
+];
+
+// ─── COLORS / STYLES ──────────────────────────────────────────────────────────
+const C = {
+  bg: '#08091A', card: '#111827', cardEl: '#1a2235',
+  border: 'rgba(255,255,255,0.07)', borderLight: 'rgba(255,255,255,0.08)',
+  primary: '#003087', primaryL: '#1E4FC2',
+  gold: '#F5C842', teal: '#00B4D8', green: '#10B981',
+  red: '#EF4444', purple: '#A78BFA',
+  textPrimary: '#F0F4FF', textMuted: '#6B7A99',
+};
+
+const glass = {
+  backdropFilter: 'blur(20px)',
+  background: 'rgba(255,255,255,0.04)',
+  border: `1px solid rgba(255,255,255,0.08)`,
+  borderRadius: 16,
+};
+
+// ─── CONFETTI ─────────────────────────────────────────────────────────────────
+function Confetti({ active }) {
+  if (!active) return null;
+  const pieces = Array.from({ length: 20 }, (_, i) => ({
+    id: i,
+    color: [C.gold, C.teal, C.green, '#FF6B6B', '#A78BFA'][i % 5],
+    left: Math.random() * 100,
+    delay: Math.random() * 0.5,
+  }));
+  return (
+    <div style={{ position:'absolute', inset:0, pointerEvents:'none', zIndex:999 }}>
+      {pieces.map(p => (
+        <div key={p.id} className="confetti-piece"
+          style={{ left:`${p.left}%`, top:'60%', background:p.color, animationDelay:`${p.delay}s` }}/>
+      ))}
+    </div>
+  );
+}
+
+// ─── XP BAR ───────────────────────────────────────────────────────────────────
+function XPBar({ xp, nextXp, level }) {
+  const pct = (xp / nextXp) * 100;
+  return (
+    <div style={{ marginTop:8 }}>
+      <div style={{ display:'flex', justifyContent:'space-between', marginBottom:4 }}>
+        <span style={{ color:'rgba(255,255,255,0.7)', fontSize:10, fontWeight:700 }}>
+          LVL {level} · {xp} / {nextXp} XP
+        </span>
+        <span style={{ color:C.gold, fontSize:10, fontWeight:800 }}>{Math.round(pct)}%</span>
+      </div>
+      <div style={{ background:'rgba(255,255,255,0.15)', borderRadius:99, height:6, overflow:'hidden' }}>
+        <div style={{
+          width:`${pct}%`, height:'100%', borderRadius:99,
+          background:`linear-gradient(90deg, ${C.gold}, #FFE57F)`,
+          boxShadow:`0 0 8px ${C.gold}66`,
+          transition:'width 1s ease',
+        }}/>
+      </div>
+    </div>
+  );
+}
+
+// ─── BOTTOM NAV ───────────────────────────────────────────────────────────────
+function ChildNav({ screen, onNav }) {
+  const items = [
+    { id:'home', icon:'🏠', label:'Home' },
+    { id:'goals', icon:'🎯', label:'Στόχοι' },
+    { id:'academy', icon:'📚', label:'Academy' },
+    { id:'card', icon:'💳', label:'Κάρτα' },
+    { id:'stats', icon:'📊', label:'Stats' },
+  ];
+  return (
+    <div style={{
+      position:'absolute', bottom:0, left:0, right:0,
+      background:'rgba(8,9,26,0.88)', backdropFilter:'blur(24px)',
+      borderTop:`1px solid rgba(255,255,255,0.08)`,
+      display:'flex', padding:'10px 0 20px',
+      zIndex:100,
+    }}>
+      {items.map(it => (
+        <button key={it.id} onClick={() => onNav(it.id)}
+          style={{
+            flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:2,
+            background:'none', border:'none', cursor:'pointer',
+            color: screen === it.id ? C.teal : C.textMuted,
+            fontSize:18, transition:'all 0.2s',
+            transform: screen === it.id ? 'scale(1.1)' : 'scale(1)',
+          }}>
+          <span>{it.icon}</span>
+          <span style={{ fontSize:9, fontWeight:700, fontFamily:'Nunito' }}>{it.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ParentNav({ screen, onNav, requestBadge }) {
+  const items = [
+    { id:'parent-home', icon:'👨‍👩‍👧', label:'Οικογένεια' },
+    { id:'parent-send', icon:'💸', label:'Στείλε' },
+    { id:'parent-requests', icon:'🔔', label:'Αιτήματα', badge: requestBadge },
+    { id:'parent-settings', icon:'⚙️', label:'Ρυθμίσεις' },
+  ];
+  return (
+    <div style={{
+      position:'absolute', bottom:0, left:0, right:0,
+      background:'rgba(8,9,26,0.88)', backdropFilter:'blur(24px)',
+      borderTop:`1px solid rgba(255,255,255,0.08)`,
+      display:'flex', padding:'10px 0 20px', zIndex:100,
+    }}>
+      {items.map(it => (
+        <button key={it.id} onClick={() => onNav(it.id)}
+          style={{
+            flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:2,
+            background:'none', border:'none', cursor:'pointer', position:'relative',
+            color: screen === it.id ? C.teal : C.textMuted,
+            fontSize:18, transition:'all 0.2s',
+            transform: screen === it.id ? 'scale(1.1)' : 'scale(1)',
+          }}>
+          <span>{it.icon}</span>
+          {it.badge > 0 && (
+            <div style={{
+              position:'absolute', top:-2, right:'20%',
+              background:C.red, color:'#fff', borderRadius:99,
+              fontSize:9, fontWeight:800, width:14, height:14,
+              display:'flex', alignItems:'center', justifyContent:'center',
+              fontFamily:'Nunito',
+            }}>{it.badge}</div>
+          )}
+          <span style={{ fontSize:9, fontWeight:700, fontFamily:'Nunito' }}>{it.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ─── HERO CARD ────────────────────────────────────────────────────────────────
+function HeroCard({ onFlip, flipped }) {
+  return (
+    <div onClick={onFlip} style={{
+      width:'100%', borderRadius:24,
+      background:'linear-gradient(135deg, #003087 0%, #0050c8 50%, #00B4D8 100%)',
+      padding:22, cursor:'pointer', position:'relative', overflow:'hidden',
+      animation:'cardFloat 4s ease-in-out infinite',
+      boxShadow:'0 8px 40px rgba(0,48,135,0.6), 0 0 0 1px rgba(255,255,255,0.1)',
+      minHeight:180,
+    }}>
+      {/* Shimmer */}
+      <div style={{
+        position:'absolute', inset:0, borderRadius:24,
+        background:'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 50%, transparent 100%)',
+        backgroundSize:'200% 100%',
+        animation:'shimmer 3s linear infinite',
+      }}/>
+      {/* Top row */}
+      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:16 }}>
+        <span style={{ color:'#fff', fontWeight:900, fontSize:13, letterSpacing:1.5 }}>NEXT JR.</span>
+        <span style={{ color:'rgba(255,255,255,0.9)', fontStyle:'italic', fontWeight:800, fontSize:15 }}>VISA</span>
+      </div>
+      {!flipped ? (
+        <>
+          {/* Chip */}
+          <div style={{
+            width:38, height:28, borderRadius:5,
+            background:`linear-gradient(135deg, ${C.gold}, #B8960C)`,
+            marginBottom:12, boxShadow:`0 2px 8px ${C.gold}55`,
+            display:'flex', alignItems:'center', justifyContent:'center',
+          }}>
+            <div style={{ width:24, height:16, border:'1.5px solid rgba(0,0,0,0.25)', borderRadius:3, position:'relative' }}>
+              <div style={{ position:'absolute', top:'50%', left:0, right:0, height:1, background:'rgba(0,0,0,0.2)' }}/>
+              <div style={{ position:'absolute', left:'50%', top:0, bottom:0, width:1, background:'rgba(0,0,0,0.2)' }}/>
+            </div>
+          </div>
+          {/* Balance */}
+          <div style={{ marginBottom:6 }}>
+            <div style={{ color:'rgba(255,255,255,0.65)', fontSize:10, fontWeight:700, letterSpacing:0.5 }}>ΣΥΝΟΛΙΚΟ ΥΠΟΛΟΙΠΟ</div>
+            <div style={{ color:'#fff', fontSize:30, fontWeight:900, letterSpacing:-0.5 }}>€{CHILD.total.toFixed(2)}</div>
+          </div>
+          {/* Card number */}
+          <div style={{ color:'rgba(255,255,255,0.8)', fontSize:13, fontFamily:'monospace', letterSpacing:3, marginBottom:10 }}>
+            •••• •••• •••• {CHILD.cardNumber}
+          </div>
+          {/* XP bar */}
+          <XPBar xp={CHILD.xp} nextXp={CHILD.nextXp} level={CHILD.level}/>
+        </>
+      ) : (
+        <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', paddingTop:16 }}>
+          <div style={{ fontSize:36 }}>💎</div>
+          <div style={{ color:C.gold, fontSize:32, fontWeight:900 }}>{CHILD.coins}</div>
+          <div style={{ color:'rgba(255,255,255,0.7)', fontSize:12, fontWeight:700 }}>coins διαθέσιμα</div>
+          <div style={{ color:'rgba(255,255,255,0.4)', fontSize:10, marginTop:8 }}>Πάτα ξανά για να επιστρέψεις</div>
+        </div>
+      )}
+      {/* Pulsing dot */}
+      <div style={{
+        position:'absolute', top:22, right:22,
+        width:8, height:8, borderRadius:'50%',
+        background:C.green, animation:'pulseDot 2s ease infinite',
+        boxShadow:`0 0 6px ${C.green}`,
+      }}/>
+    </div>
+  );
+}
+
+// ─── SCREEN: LOGIN ────────────────────────────────────────────────────────────
+function LoginScreen({ onNav }) {
+  return (
+    <div className="fade-in" style={{
+      height:'100%', display:'flex', flexDirection:'column',
+      alignItems:'center', justifyContent:'center',
+      background:`linear-gradient(180deg, #08091A 0%, #0a0e2a 100%)`,
+      padding:32,
+    }}>
+      {/* Logo */}
+      <div style={{ textAlign:'center', marginBottom:48 }}>
+        <div style={{
+          width:72, height:72, borderRadius:20,
+          background:`linear-gradient(135deg, ${C.primary}, ${C.primaryL})`,
+          display:'flex', alignItems:'center', justifyContent:'center',
+          margin:'0 auto 16px',
+          boxShadow:`0 8px 32px rgba(0,48,135,0.5)`,
+          fontSize:28, fontWeight:900, color:'#fff',
+        }}>N</div>
+        <div style={{ color:C.primary, fontWeight:900, fontSize:28, letterSpacing:2 }}>NBG</div>
+        <div style={{ color:C.gold, fontWeight:900, fontSize:22, letterSpacing:1 }}>Next Jr.</div>
+        <div style={{ color:C.textMuted, fontWeight:700, fontSize:13, marginTop:8, letterSpacing:0.5 }}>
+          Μάθε. Αποταμίευε. Μεγάλωσε.
+        </div>
+      </div>
+
+      {/* Role buttons */}
+      <div style={{ width:'100%', display:'flex', flexDirection:'column', gap:14 }}>
+        {[
+          { label:'Παιδί', emoji:'👦', screen:'home', grad:`linear-gradient(135deg, ${C.primary}, ${C.primaryL})` },
+          { label:'Γονέας', emoji:'👨‍👩‍👧', screen:'parent-home', grad:`linear-gradient(135deg, #1a1a2e, #16213e)` },
+        ].map(btn => (
+          <button key={btn.screen} onClick={() => onNav(btn.screen)}
+            style={{
+              ...glass, width:'100%', padding:'20px 24px',
+              display:'flex', alignItems:'center', gap:16,
+              border:`1px solid rgba(255,255,255,0.1)`,
+              cursor:'pointer', transition:'all 0.2s',
+              background: btn.screen === 'home' ? 'rgba(0,48,135,0.25)' : 'rgba(255,255,255,0.04)',
+            }}
+            onMouseEnter={e => { e.currentTarget.style.transform='scale(1.02)'; e.currentTarget.style.boxShadow=`0 8px 32px rgba(0,180,216,0.25)`; }}
+            onMouseLeave={e => { e.currentTarget.style.transform='scale(1)'; e.currentTarget.style.boxShadow='none'; }}
+            onMouseDown={e => e.currentTarget.style.transform='scale(0.96)'}
+            onMouseUp={e => e.currentTarget.style.transform='scale(1.02)'}
+          >
+            <div style={{
+              width:52, height:52, borderRadius:16,
+              background: btn.screen === 'home' ? `linear-gradient(135deg, ${C.primary}, ${C.primaryL})` : 'rgba(255,255,255,0.08)',
+              display:'flex', alignItems:'center', justifyContent:'center',
+              fontSize:24, boxShadow: btn.screen === 'home' ? `0 4px 16px rgba(0,48,135,0.4)` : 'none',
+            }}>{btn.emoji}</div>
+            <div style={{ textAlign:'left' }}>
+              <div style={{ color:C.textPrimary, fontWeight:800, fontSize:17 }}>{btn.label}</div>
+              <div style={{ color:C.textMuted, fontWeight:600, fontSize:12 }}>
+                {btn.screen === 'home' ? 'Ηλικία 8-17 · Παίξε, μάθε, κέρδισε' : 'Διαχείριση οικογένειας'}
+              </div>
+            </div>
+            <div style={{ marginLeft:'auto', color:C.textMuted, fontSize:18 }}>›</div>
+          </button>
+        ))}
+      </div>
+
+      <div style={{ color:C.textMuted, fontSize:11, fontWeight:600, marginTop:32, textAlign:'center' }}>
+        🔒 Ασφαλές Banking by National Bank of Greece
+      </div>
+    </div>
+  );
+}
+
+// ─── SCREEN: CHILD HOME ───────────────────────────────────────────────────────
+function HomeScreen({ onNav }) {
+  const [flipped, setFlipped] = useState(false);
+  return (
+    <div style={{ padding:'56px 18px 90px', background:C.bg, minHeight:'100%' }}>
+      {/* Top bar */}
+      <div className="slide-up" style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:20 }}>
+        <div>
+          <div style={{ color:C.textMuted, fontSize:12, fontWeight:700 }}>Καλημέρα!</div>
+          <div style={{ color:C.textPrimary, fontSize:22, fontWeight:900 }}>Γεια, Νίκος 👋</div>
+        </div>
+        <div style={{
+          width:44, height:44, borderRadius:'50%',
+          background:`linear-gradient(135deg, ${C.primary}, ${C.teal})`,
+          display:'flex', alignItems:'center', justifyContent:'center',
+          color:'#fff', fontWeight:900, fontSize:18,
+          boxShadow:`0 4px 16px rgba(0,180,216,0.3)`,
+        }}>Ν</div>
+      </div>
+
+      {/* Hero Card */}
+      <div className="slide-up" style={{ marginBottom:16, animationDelay:'0.05s' }}>
+        <HeroCard onFlip={() => setFlipped(f => !f)} flipped={flipped}/>
+      </div>
+
+      {/* Stats pills */}
+      <div className="slide-up" style={{ display:'flex', gap:8, marginBottom:18, overflowX:'auto', animationDelay:'0.1s', paddingBottom:4 }}>
+        {[
+          { label:`🔥 ${CHILD.streak} Streak`, color:'rgba(245,200,66,0.15)', border:C.gold },
+          { label:`🏆 Lvl ${CHILD.level}`, color:'rgba(0,180,216,0.15)', border:C.teal },
+          { label:`💎 ${CHILD.coins} coins`, color:'rgba(167,139,250,0.15)', border:'#A78BFA' },
+        ].map((p,i) => (
+          <div key={i} style={{
+            background:p.color, border:`1px solid ${p.border}44`,
+            borderRadius:99, padding:'6px 14px', whiteSpace:'nowrap',
+            color:C.textPrimary, fontSize:12, fontWeight:800, flexShrink:0,
+          }}>{p.label}</div>
+        ))}
+      </div>
+
+      {/* Buckets 2x2 */}
+      <div className="slide-up" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:18, animationDelay:'0.12s' }}>
+        {[
+          { emoji:'💸', label:'Ξοδεύω', val:CHILD.buckets.spend, color:C.gold },
+          { emoji:'🏦', label:'Αποταμιεύω', val:CHILD.buckets.save, color:C.teal },
+          { emoji:'🌱', label:'Προσφέρω', val:CHILD.buckets.give, color:C.green },
+          { emoji:'📈', label:'Επενδύω', val:CHILD.buckets.invest, color:'#A78BFA' },
+        ].map((b,i) => (
+          <div key={i} style={{
+            background:C.cardEl, borderRadius:16, padding:'14px 14px',
+            borderLeft:`3px solid ${b.color}`,
+            border:`1px solid ${C.border}`,
+            borderLeftWidth:3, borderLeftColor:b.color,
+            borderLeftStyle:'solid',
+          }}>
+            <div style={{ fontSize:20, marginBottom:4 }}>{b.emoji}</div>
+            <div style={{ color:C.textMuted, fontSize:10, fontWeight:700 }}>{b.label}</div>
+            <div style={{ color:C.textPrimary, fontSize:16, fontWeight:900 }}>€{b.val.toFixed(2)}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Quick Actions */}
+      <div className="slide-up" style={{ marginBottom:18, animationDelay:'0.15s' }}>
+        <div style={{ color:C.textMuted, fontSize:11, fontWeight:800, marginBottom:10, letterSpacing:0.5, textTransform:'uppercase' }}>Γρήγορες Ενέργειες</div>
+        <div style={{ display:'flex', justifyContent:'space-between' }}>
+          {[
+            { icon:'💰', label:'Ζήτα' },
+            { icon:'🎯', label:'Στόχοι', screen:'goals' },
+            { icon:'📚', label:'Academy', screen:'academy' },
+            { icon:'❄️', label:'Πάγωμα' },
+          ].map((a,i) => (
+            <button key={i} onClick={() => a.screen && onNav(a.screen)}
+              style={{
+                display:'flex', flexDirection:'column', alignItems:'center', gap:6,
+                background:C.cardEl, border:`1px solid ${C.border}`,
+                borderRadius:16, padding:'12px 14px', cursor:'pointer',
+                transition:'all 0.15s', color:C.textPrimary,
+              }}
+              onMouseDown={e => e.currentTarget.style.transform='scale(0.94)'}
+              onMouseUp={e => e.currentTarget.style.transform='scale(1)'}
+            >
+              <span style={{ fontSize:22 }}>{a.icon}</span>
+              <span style={{ fontSize:10, fontWeight:700, fontFamily:'Nunito', color:C.textMuted }}>{a.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Mission card */}
+      <div className="slide-up" style={{ animationDelay:'0.18s', marginBottom:18 }}>
+        <div style={{ color:C.textMuted, fontSize:11, fontWeight:800, marginBottom:10, letterSpacing:0.5, textTransform:'uppercase' }}>Ενεργή Αποστολή</div>
+        <div style={{
+          background:`linear-gradient(135deg, rgba(0,48,135,0.6), rgba(0,80,200,0.4))`,
+          borderRadius:20, padding:'18px 18px',
+          border:`1px solid rgba(30,79,194,0.4)`,
+          position:'relative', overflow:'hidden',
+        }}>
+          <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:12 }}>
+            <div style={{ fontSize:36 }}>🧑‍🎓</div>
+            <div style={{ flex:1 }}>
+              <div style={{ color:C.textPrimary, fontWeight:800, fontSize:14 }}>Αποταμίευσε €10 αυτή την εβδομάδα</div>
+              <div style={{ color:C.gold, fontWeight:800, fontSize:12 }}>+150 XP</div>
+            </div>
+          </div>
+          <div style={{ background:'rgba(255,255,255,0.12)', borderRadius:99, height:6, overflow:'hidden', marginBottom:12 }}>
+            <div style={{ width:'60%', height:'100%', background:`linear-gradient(90deg, ${C.teal}, ${C.primaryL})`, borderRadius:99 }}/>
+          </div>
+          <button onClick={() => onNav('academy')}
+            style={{
+              background:`linear-gradient(135deg, ${C.teal}, ${C.primaryL})`,
+              border:'none', borderRadius:12, padding:'8px 18px',
+              color:'#fff', fontWeight:800, fontSize:13, cursor:'pointer',
+              fontFamily:'Nunito',
+            }}>Συνέχεια →</button>
+        </div>
+      </div>
+
+      {/* Recent transactions */}
+      <div className="slide-up" style={{ animationDelay:'0.2s' }}>
+        <div style={{ color:C.textMuted, fontSize:11, fontWeight:800, marginBottom:10, letterSpacing:0.5, textTransform:'uppercase' }}>Πρόσφατες Κινήσεις</div>
+        <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+          {TRANSACTIONS.map(tx => (
+            <div key={tx.id} style={{
+              background:C.card, borderRadius:14, padding:'12px 14px',
+              border:`1px solid ${C.border}`, display:'flex', alignItems:'center', gap:12,
+            }}>
+              <div style={{ fontSize:22, width:36, textAlign:'center' }}>{tx.emoji}</div>
+              <div style={{ flex:1 }}>
+                <div style={{ color:C.textPrimary, fontWeight:700, fontSize:13 }}>{tx.merchant}</div>
+                <div style={{ color:C.textMuted, fontSize:11, fontWeight:600 }}>{tx.date}</div>
+              </div>
+              <div style={{ color: tx.amount > 0 ? C.green : C.red, fontWeight:800, fontSize:14 }}>
+                {tx.amount > 0 ? '+' : ''}€{Math.abs(tx.amount).toFixed(2)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── SCREEN: ACADEMY ──────────────────────────────────────────────────────────
+function AcademyScreen({ onNav }) {
+  const islands = [
+    { id:1, name:'Αποταμίευση', emoji:'🏦', unlocked:true, active:true },
+    { id:2, name:'Προϋπολογισμός', emoji:'📊', unlocked:true },
+    { id:3, name:'Έξυπνες Αγορές', emoji:'🛍️', unlocked:false },
+    { id:4, name:'Επένδυση', emoji:'📈', unlocked:false },
+    { id:5, name:'Ασφάλεια', emoji:'🔒', unlocked:false },
+    { id:6, name:'Κρυπτονόμισμα', emoji:'🪙', unlocked:false },
+  ];
+  return (
+    <div style={{ padding:'56px 18px 90px', background:C.bg, minHeight:'100%' }}>
+      <div className="slide-up" style={{ marginBottom:20 }}>
+        <div style={{ color:C.textPrimary, fontSize:22, fontWeight:900 }}>🗺️ Financial Journey</div>
+        <div style={{ color:C.textMuted, fontSize:13, fontWeight:600 }}>Level {CHILD.level} · Island 1 ενεργό</div>
+      </div>
+
+      {/* Island Map */}
+      <div className="slide-up" style={{ animationDelay:'0.05s', marginBottom:20 }}>
+        <div style={{
+          background:C.card, borderRadius:20, padding:20,
+          border:`1px solid ${C.border}`,
+        }}>
+          <div style={{ display:'flex', flexWrap:'wrap', gap:10, justifyContent:'center' }}>
+            {islands.map((isl, idx) => (
+              <div key={isl.id} style={{ display:'flex', flexDirection:'column', alignItems:'center' }}>
+                <div style={{ display:'flex', alignItems:'center' }}>
+                  <div style={{
+                    width:56, height:56, borderRadius:'50%',
+                    background: isl.active ? `linear-gradient(135deg, ${C.primary}, ${C.teal})` :
+                                isl.unlocked ? 'rgba(30,79,194,0.3)' : 'rgba(255,255,255,0.05)',
+                    border: isl.active ? `2px solid ${C.teal}` :
+                            isl.unlocked ? `2px solid rgba(30,79,194,0.5)` : `2px solid rgba(255,255,255,0.08)`,
+                    display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
+                    animation: isl.active ? 'glow 2s ease infinite' : 'none',
+                    cursor: isl.unlocked ? 'pointer' : 'default',
+                    boxShadow: isl.active ? `0 0 20px rgba(0,180,216,0.4)` : 'none',
+                  }}>
+                    <span style={{ fontSize:20 }}>{isl.unlocked ? isl.emoji : '🔒'}</span>
+                  </div>
+                  {idx < 2 && <div style={{ width:16, height:2, background:`rgba(0,180,216,0.4)`, margin:'0 4px' }}/>}
+                  {idx === 2 && <div style={{ width:16, height:2, background:`rgba(255,255,255,0.1)`, margin:'0 4px' }}/>}
+                </div>
+                <div style={{ color: isl.unlocked ? C.textPrimary : C.textMuted, fontSize:9, fontWeight:700, marginTop:5, textAlign:'center', maxWidth:56 }}>
+                  {isl.name}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Video Placeholder */}
+      <div className="slide-up" style={{ animationDelay:'0.08s', marginBottom:18 }}>
+        <div style={{
+          background:C.cardEl, borderRadius:18, padding:0, overflow:'hidden',
+          border:`1.5px solid ${C.teal}44`,
+          boxShadow:`0 0 20px rgba(0,180,216,0.1)`,
+        }}>
+          <div style={{
+            height:140, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
+            background:'linear-gradient(135deg, rgba(0,48,135,0.3), rgba(0,180,216,0.1))',
+            cursor:'pointer', position:'relative', overflow:'hidden',
+          }}>
+            <div style={{
+              width:52, height:52, borderRadius:'50%',
+              background:`linear-gradient(135deg, ${C.teal}, ${C.primaryL})`,
+              display:'flex', alignItems:'center', justifyContent:'center',
+              fontSize:22, boxShadow:`0 4px 20px rgba(0,180,216,0.5)`,
+              marginBottom:8,
+            }}>▶</div>
+            <p style={{ color:C.textPrimary, fontWeight:800, fontSize:14, fontFamily:'Nunito' }}>
+              📹 Βίντεο: Εισαγωγή στην Αποταμίευση
+            </p>
+            <p style={{ color:C.teal, fontWeight:700, fontSize:12, fontFamily:'Nunito', marginTop:4 }}>
+              2 λεπτά · 100 XP
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Missions */}
+      <div className="slide-up" style={{ animationDelay:'0.1s' }}>
+        <div style={{ color:C.textMuted, fontSize:11, fontWeight:800, marginBottom:10, letterSpacing:0.5, textTransform:'uppercase' }}>Αποστολές Island 1</div>
+        <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+          {MISSIONS.map(m => (
+            <div key={m.id} style={{
+              background: m.active ? 'rgba(0,48,135,0.25)' : C.card,
+              borderRadius:16, padding:'14px 16px',
+              border: m.active ? `1px solid rgba(0,180,216,0.4)` : `1px solid ${C.border}`,
+              display:'flex', alignItems:'center', gap:14,
+              boxShadow: m.active ? `0 0 16px rgba(0,180,216,0.15)` : 'none',
+            }}>
+              <div style={{
+                width:36, height:36, borderRadius:12,
+                background: m.done ? `rgba(16,185,129,0.2)` : m.locked ? 'rgba(255,255,255,0.05)' : m.active ? `rgba(0,180,216,0.2)` : 'rgba(255,255,255,0.08)',
+                display:'flex', alignItems:'center', justifyContent:'center',
+                fontSize:18, flexShrink:0,
+                border: m.done ? `1px solid ${C.green}44` : 'none',
+              }}>
+                {m.done ? '✅' : m.locked ? '🔒' : m.active ? '▶' : '⭕'}
+              </div>
+              <div style={{ flex:1 }}>
+                <div style={{ color: m.locked ? C.textMuted : C.textPrimary, fontWeight:700, fontSize:13 }}>{m.title}</div>
+                <div style={{ color:C.gold, fontSize:11, fontWeight:800 }}>+{m.xp} XP</div>
+                {m.active && (
+                  <div style={{ marginTop:6 }}>
+                    <div style={{ background:'rgba(255,255,255,0.1)', borderRadius:99, height:4 }}>
+                      <div style={{ width:`${m.progress}%`, height:'100%', background:`linear-gradient(90deg, ${C.teal}, ${C.primaryL})`, borderRadius:99 }}/>
+                    </div>
+                  </div>
+                )}
+              </div>
+              {m.active && (
+                <button style={{
+                  background:`linear-gradient(135deg, ${C.teal}, ${C.primaryL})`,
+                  border:'none', borderRadius:10, padding:'6px 12px',
+                  color:'#fff', fontWeight:800, fontSize:11, cursor:'pointer', fontFamily:'Nunito',
+                }}>▶ Συνέχεια</button>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── SCREEN: CARD ─────────────────────────────────────────────────────────────
+function CardScreen() {
+  const [frozen, setFrozen] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const [online, setOnline] = useState(true);
+  const [intl, setIntl] = useState(false);
+  const [atm, setAtm] = useState(true);
+
+  const Toggle = ({ val, onChange }) => (
+    <div onClick={() => onChange(!val)} style={{
+      width:44, height:24, borderRadius:99, cursor:'pointer',
+      background: val ? `linear-gradient(135deg, ${C.teal}, ${C.primaryL})` : 'rgba(255,255,255,0.1)',
+      position:'relative', transition:'background 0.2s',
+      flexShrink:0,
+    }}>
+      <div style={{
+        position:'absolute', top:3, left: val ? 22 : 3, width:18, height:18,
+        borderRadius:'50%', background:'#fff', transition:'left 0.2s',
+        boxShadow:'0 1px 4px rgba(0,0,0,0.3)',
+      }}/>
+    </div>
+  );
+
+  return (
+    <div style={{ padding:'56px 18px 90px', background:C.bg, minHeight:'100%' }}>
+      <div className="slide-up" style={{ marginBottom:20 }}>
+        <div style={{ color:C.textPrimary, fontSize:22, fontWeight:900 }}>💳 Η Κάρτα μου</div>
+      </div>
+
+      {/* Virtual Card */}
+      <div className="slide-up" onClick={() => setRevealed(r => !r)} style={{
+        animationDelay:'0.05s', marginBottom:16,
+        background:'linear-gradient(135deg, #003087 0%, #0050c8 55%, #00B4D8 100%)',
+        borderRadius:24, padding:22, cursor:'pointer', position:'relative', overflow:'hidden',
+        boxShadow:'0 8px 40px rgba(0,48,135,0.6), 0 0 0 1px rgba(255,255,255,0.1)',
+        opacity: frozen ? 0.6 : 1, filter: frozen ? 'grayscale(60%)' : 'none',
+      }}>
+        <div style={{ position:'absolute', inset:0, background:'linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)', backgroundSize:'200% 100%', animation:'shimmer 3s linear infinite' }}/>
+        <div style={{ display:'flex', justifyContent:'space-between', marginBottom:18 }}>
+          <span style={{ color:'#fff', fontWeight:900, fontSize:12, letterSpacing:1.5 }}>NEXT JR. by NBG</span>
+          <span style={{ color:'rgba(255,255,255,0.9)', fontStyle:'italic', fontWeight:800, fontSize:14 }}>VISA</span>
+        </div>
+        <div style={{ width:38, height:28, borderRadius:5, background:`linear-gradient(135deg, ${C.gold}, #B8960C)`, marginBottom:18 }}/>
+        <div style={{ color:'rgba(255,255,255,0.9)', fontSize:16, fontFamily:'monospace', letterSpacing:3, marginBottom:16 }}>
+          {revealed ? '4532 8841 2234 4721' : '•••• •••• •••• 4721'}
+        </div>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-end' }}>
+          <div>
+            <div style={{ color:'rgba(255,255,255,0.5)', fontSize:9, fontWeight:700, letterSpacing:0.5 }}>ΚΑΤΟΧΟΣ</div>
+            <div style={{ color:'#fff', fontWeight:800, fontSize:12 }}>ΝΙΚΟΣ ΠΑΠΑΔΟΠΟΥΛΟΣ</div>
+          </div>
+          <div style={{ textAlign:'right' }}>
+            <div style={{ color:'rgba(255,255,255,0.5)', fontSize:9, fontWeight:700 }}>ΛΗΞΗ</div>
+            <div style={{ color:'#fff', fontWeight:800, fontSize:12 }}>12/27</div>
+          </div>
+        </div>
+        {frozen && (
+          <div style={{
+            position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center',
+            background:'rgba(0,0,0,0.4)', borderRadius:24,
+          }}>
+            <div style={{ textAlign:'center' }}>
+              <div style={{ fontSize:36 }}>❄️</div>
+              <div style={{ color:'#fff', fontWeight:900, fontSize:16 }}>Παγωμένη</div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Freeze button */}
+      <div className="slide-up" style={{ animationDelay:'0.08s', marginBottom:18 }}>
+        <button onClick={() => setFrozen(f => !f)} style={{
+          width:'100%', padding:'14px', borderRadius:16, cursor:'pointer', fontFamily:'Nunito',
+          background: frozen ? 'rgba(0,180,216,0.2)' : 'rgba(255,255,255,0.06)',
+          border: `1px solid ${frozen ? C.teal : C.border}`,
+          color: frozen ? C.teal : C.textPrimary, fontWeight:800, fontSize:14,
+          transition:'all 0.2s',
+        }}>
+          {frozen ? '🔓 Ξεπάγωμα Κάρτας' : '❄️ Πάγωμα Κάρτας'}
+        </button>
+      </div>
+
+      {/* Spending limit */}
+      <div className="slide-up" style={{ animationDelay:'0.1s', background:C.card, borderRadius:18, padding:18, marginBottom:18, border:`1px solid ${C.border}` }}>
+        <div style={{ display:'flex', justifyContent:'space-between', marginBottom:10 }}>
+          <div style={{ color:C.textMuted, fontSize:12, fontWeight:700 }}>Ημερήσιο Όριο</div>
+          <div style={{ color:C.textPrimary, fontWeight:800, fontSize:13 }}>
+            €{CHILD.dailySpent} / €{CHILD.dailyLimit}
+          </div>
+        </div>
+        <div style={{ background:'rgba(255,255,255,0.08)', borderRadius:99, height:8 }}>
+          <div style={{ width:`${(CHILD.dailySpent/CHILD.dailyLimit)*100}%`, height:'100%', background:`linear-gradient(90deg, ${C.teal}, ${C.gold})`, borderRadius:99 }}/>
+        </div>
+        <div style={{ color:C.textMuted, fontSize:11, fontWeight:600, marginTop:6 }}>
+          €{(CHILD.dailyLimit - CHILD.dailySpent).toFixed(2)} απομένουν σήμερα
+        </div>
+      </div>
+
+      {/* Controls */}
+      <div className="slide-up" style={{ animationDelay:'0.12s', background:C.card, borderRadius:18, border:`1px solid ${C.border}`, overflow:'hidden', marginBottom:18 }}>
+        {[
+          { label:'💻 Online Πληρωμές', sub:'E-commerce αγορές', val:online, set:setOnline },
+          { label:'🌍 Διεθνείς Αγορές', sub:'Εκτός Ευρωζώνης', val:intl, set:setIntl },
+          { label:'🏧 Ανάληψη ATM', sub:'Μέχρι €50/ημέρα', val:atm, set:setAtm },
+        ].map((ctrl, i) => (
+          <div key={i} style={{
+            display:'flex', alignItems:'center', justifyContent:'space-between', padding:'14px 16px',
+            borderBottom: i < 2 ? `1px solid ${C.border}` : 'none',
+          }}>
+            <div>
+              <div style={{ color:C.textPrimary, fontWeight:700, fontSize:13 }}>{ctrl.label}</div>
+              <div style={{ color:C.textMuted, fontSize:11, fontWeight:600 }}>{ctrl.sub}</div>
+            </div>
+            <Toggle val={ctrl.val} onChange={ctrl.set}/>
+          </div>
+        ))}
+      </div>
+
+      {/* Recent */}
+      <div style={{ color:C.textMuted, fontSize:11, fontWeight:800, marginBottom:10, letterSpacing:0.5, textTransform:'uppercase' }}>Πρόσφατες Κινήσεις</div>
+      <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+        {TRANSACTIONS.slice(0,4).map(tx => (
+          <div key={tx.id} style={{ background:C.card, borderRadius:12, padding:'12px 14px', border:`1px solid ${C.border}`, display:'flex', alignItems:'center', gap:12 }}>
+            <span style={{ fontSize:20 }}>{tx.emoji}</span>
+            <div style={{ flex:1 }}>
+              <div style={{ color:C.textPrimary, fontWeight:700, fontSize:13 }}>{tx.merchant}</div>
+              <div style={{ color:C.textMuted, fontSize:11 }}>{tx.date}</div>
+            </div>
+            <div style={{ color: tx.amount > 0 ? C.green : C.red, fontWeight:800, fontSize:13 }}>
+              {tx.amount > 0 ? '+' : ''}€{Math.abs(tx.amount).toFixed(2)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── SCREEN: STATS ────────────────────────────────────────────────────────────
+function StatsScreen() {
+  const score = CHILD.healthScore;
+  const r = 54, circ = 2 * Math.PI * r;
+  const dashOffset = circ - (score / 100) * circ * 0.75;
+  const maxWeekly = Math.max(...WEEKLY.map(w => w.val));
+
+  return (
+    <div style={{ padding:'56px 18px 90px', background:C.bg, minHeight:'100%' }}>
+      <div className="slide-up" style={{ marginBottom:20 }}>
+        <div style={{ color:C.textPrimary, fontSize:22, fontWeight:900 }}>📊 Οικονομική Εικόνα</div>
+      </div>
+
+      {/* Health Score */}
+      <div className="slide-up" style={{ animationDelay:'0.05s', background:C.card, borderRadius:20, padding:24, marginBottom:18, border:`1px solid ${C.border}`, textAlign:'center' }}>
+        <div style={{ color:C.textMuted, fontSize:11, fontWeight:800, letterSpacing:0.5, textTransform:'uppercase', marginBottom:16 }}>Δείκτης Οικονομικής Υγείας</div>
+        <div style={{ position:'relative', display:'inline-block', width:130, height:100 }}>
+          <svg width="130" height="100" viewBox="0 0 130 100">
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#F5C842"/>
+                <stop offset="100%" stopColor="#10B981"/>
+              </linearGradient>
+            </defs>
+            <path d={`M 15 85 A ${r} ${r} 0 1 1 115 85`} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="10" strokeLinecap="round"/>
+            <path d={`M 15 85 A ${r} ${r} 0 1 1 115 85`} fill="none" stroke="url(#scoreGrad)" strokeWidth="10" strokeLinecap="round"
+              strokeDasharray={circ * 0.75} strokeDashoffset={circ * 0.75 - (score / 100) * circ * 0.75}/>
+          </svg>
+          <div style={{ position:'absolute', bottom:0, left:'50%', transform:'translateX(-50%)', textAlign:'center' }}>
+            <div style={{ color:C.textPrimary, fontSize:32, fontWeight:900, lineHeight:1 }}>{score}</div>
+            <div style={{ color:C.textMuted, fontSize:10, fontWeight:700 }}>/100</div>
+          </div>
+        </div>
+        <div style={{ color:C.gold, fontWeight:800, fontSize:14, marginTop:8 }}>Καλός αποταμιευτής 👍</div>
+      </div>
+
+      {/* Weekly chart */}
+      <div className="slide-up" style={{ animationDelay:'0.08s', background:C.card, borderRadius:20, padding:18, marginBottom:18, border:`1px solid ${C.border}` }}>
+        <div style={{ color:C.textMuted, fontSize:11, fontWeight:800, letterSpacing:0.5, textTransform:'uppercase', marginBottom:14 }}>Εβδομαδιαίες Δαπάνες</div>
+        <div style={{ display:'flex', gap:8, alignItems:'flex-end', height:80 }}>
+          {WEEKLY.map((w,i) => (
+            <div key={i} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:4 }}>
+              <div style={{
+                width:'100%', height:`${(w.val/maxWeekly)*70}px`,
+                background: w.val === maxWeekly ? `linear-gradient(180deg, ${C.gold}, #B8960C)` : `rgba(0,180,216,0.3)`,
+                borderRadius:'4px 4px 0 0',
+                border: w.val === maxWeekly ? `1px solid ${C.gold}66` : 'none',
+                boxShadow: w.val === maxWeekly ? `0 0 12px ${C.gold}44` : 'none',
+                transition:'height 0.8s ease',
+              }}/>
+              <div style={{ color:C.textMuted, fontSize:9, fontWeight:700 }}>{w.day}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Spending breakdown */}
+      <div className="slide-up" style={{ animationDelay:'0.1s', background:C.card, borderRadius:20, padding:18, marginBottom:18, border:`1px solid ${C.border}` }}>
+        <div style={{ color:C.textMuted, fontSize:11, fontWeight:800, letterSpacing:0.5, textTransform:'uppercase', marginBottom:14 }}>Ανάλυση Δαπανών</div>
+        {SPENDING_CATS.map((cat,i) => (
+          <div key={i} style={{ marginBottom:12 }}>
+            <div style={{ display:'flex', justifyContent:'space-between', marginBottom:4 }}>
+              <span style={{ color:C.textPrimary, fontSize:12, fontWeight:700 }}>{cat.name}</span>
+              <span style={{ color:cat.color, fontSize:12, fontWeight:800 }}>{cat.pct}%</span>
+            </div>
+            <div style={{ background:'rgba(255,255,255,0.07)', borderRadius:99, height:6 }}>
+              <div style={{ width:`${cat.pct}%`, height:'100%', background:cat.color, borderRadius:99, boxShadow:`0 0 8px ${cat.color}55`, transition:'width 0.8s ease' }}/>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Buckets distribution */}
+      <div className="slide-up" style={{ animationDelay:'0.12s', background:C.card, borderRadius:20, padding:18, border:`1px solid ${C.border}` }}>
+        <div style={{ color:C.textMuted, fontSize:11, fontWeight:800, letterSpacing:0.5, textTransform:'uppercase', marginBottom:14 }}>Κατανομή Buckets</div>
+        {[
+          { label:'💸 Ξοδεύω', val:CHILD.buckets.spend, color:C.gold },
+          { label:'🏦 Αποταμιεύω', val:CHILD.buckets.save, color:C.teal },
+          { label:'🌱 Προσφέρω', val:CHILD.buckets.give, color:C.green },
+        ].map((b,i) => (
+          <div key={i} style={{ marginBottom:12 }}>
+            <div style={{ display:'flex', justifyContent:'space-between', marginBottom:4 }}>
+              <span style={{ color:C.textPrimary, fontSize:12, fontWeight:700 }}>{b.label}</span>
+              <span style={{ color:b.color, fontSize:12, fontWeight:800 }}>€{b.val.toFixed(2)}</span>
+            </div>
+            <div style={{ background:'rgba(255,255,255,0.07)', borderRadius:99, height:6 }}>
+              <div style={{ width:`${(b.val/CHILD.total)*100}%`, height:'100%', background:b.color, borderRadius:99 }}/>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── SCREEN: GOALS ────────────────────────────────────────────────────────────
+function GoalsScreen() {
+  const [tab, setTab] = useState('goals');
+  const [selectedNgo, setSelectedNgo] = useState(null);
+  const [donated, setDonated] = useState(false);
+
+  return (
+    <div style={{ padding:'56px 18px 90px', background:C.bg, minHeight:'100%' }}>
+      <div className="slide-up" style={{ marginBottom:16 }}>
+        <div style={{ color:C.textPrimary, fontSize:22, fontWeight:900 }}>🎯 Στόχοι & Squad</div>
+      </div>
+
+      {/* Tabs */}
+      <div className="slide-up" style={{ display:'flex', gap:6, marginBottom:18, background:C.card, borderRadius:14, padding:4, border:`1px solid ${C.border}` }}>
+        {[
+          { id:'goals', label:'Στόχοι' },
+          { id:'squad', label:'Squad' },
+          { id:'give', label:'Δωρεά 🌱' },
+        ].map(t => (
+          <button key={t.id} onClick={() => setTab(t.id)} style={{
+            flex:1, padding:'8px 4px', borderRadius:11, border:'none', cursor:'pointer',
+            background: tab === t.id ? `linear-gradient(135deg, ${C.primary}, ${C.primaryL})` : 'transparent',
+            color: tab === t.id ? '#fff' : C.textMuted,
+            fontWeight:800, fontSize:12, fontFamily:'Nunito',
+            transition:'all 0.2s',
+          }}>{t.label}</button>
+        ))}
+      </div>
+
+      {tab === 'goals' && (
+        <div className="fade-in" style={{ display:'flex', flexDirection:'column', gap:12 }}>
+          {GOALS.map(g => (
+            <div key={g.id} style={{
+              background: g.percent === 100 ? 'rgba(16,185,129,0.1)' : C.card,
+              borderRadius:18, padding:18,
+              border: g.percent === 100 ? `1px solid ${C.green}44` : `1px solid ${C.border}`,
+            }}>
+              <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:12 }}>
+                <div style={{ fontSize:32 }}>{g.emoji}</div>
+                <div style={{ flex:1 }}>
+                  <div style={{ color:C.textPrimary, fontWeight:800, fontSize:16 }}>{g.name}</div>
+                  <div style={{ color:C.textMuted, fontSize:12, fontWeight:600 }}>€{g.current} / €{g.target}</div>
+                </div>
+                <div style={{
+                  background: g.percent === 100 ? `rgba(16,185,129,0.2)` : 'rgba(255,255,255,0.07)',
+                  border: `1px solid ${g.percent === 100 ? C.green : C.border}`,
+                  borderRadius:99, padding:'4px 10px',
+                  color: g.percent === 100 ? C.green : C.textPrimary,
+                  fontWeight:800, fontSize:12,
+                }}>
+                  {g.percent === 100 ? '✅ Ολοκληρώθηκε!' : `${g.percent}%`}
+                </div>
+              </div>
+              <div style={{ background:'rgba(255,255,255,0.07)', borderRadius:99, height:8 }}>
+                <div style={{
+                  width:`${g.percent}%`, height:'100%', borderRadius:99,
+                  background: g.percent === 100 ? `linear-gradient(90deg, ${C.green}, #34D399)` : `linear-gradient(90deg, ${C.teal}, ${C.primaryL})`,
+                  boxShadow: g.percent === 100 ? `0 0 12px ${C.green}55` : `0 0 8px ${C.teal}55`,
+                  transition:'width 0.8s ease',
+                }}/>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === 'squad' && (
+        <div className="fade-in">
+          <div style={{ background:C.card, borderRadius:20, padding:20, border:`1px solid ${C.border}` }}>
+            <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:16 }}>
+              <span style={{ fontSize:32 }}>{SQUAD_GOAL.emoji}</span>
+              <div>
+                <div style={{ color:C.textPrimary, fontWeight:800, fontSize:16 }}>{SQUAD_GOAL.name}</div>
+                <div style={{ color:C.textMuted, fontSize:12 }}>€{SQUAD_GOAL.current} / €{SQUAD_GOAL.target}</div>
+              </div>
+            </div>
+            <div style={{ display:'flex', gap:-8, marginBottom:16 }}>
+              {SQUAD_GOAL.members.map((m,i) => (
+                <div key={i} style={{
+                  width:36, height:36, borderRadius:'50%',
+                  background:`linear-gradient(135deg, ${m.color}, ${m.color}99)`,
+                  display:'flex', alignItems:'center', justifyContent:'center',
+                  color:'#fff', fontWeight:900, fontSize:14,
+                  border:'2px solid #08091A', marginLeft: i > 0 ? -10 : 0,
+                }}>{m.name}</div>
+              ))}
+              <div style={{ color:C.textMuted, fontSize:12, fontWeight:700, display:'flex', alignItems:'center', marginLeft:12 }}>
+                3 μέλη
+              </div>
+            </div>
+            <div style={{ background:'rgba(255,255,255,0.07)', borderRadius:99, height:10, marginBottom:8 }}>
+              <div style={{ width:`${SQUAD_GOAL.percent}%`, height:'100%', background:`linear-gradient(90deg, ${C.teal}, ${C.primaryL})`, borderRadius:99 }}/>
+            </div>
+            <div style={{ display:'flex', justifyContent:'space-between' }}>
+              <span style={{ color:C.textMuted, fontSize:12 }}>{SQUAD_GOAL.percent}% ολοκληρώθηκε</span>
+              <span style={{ color:C.teal, fontWeight:800, fontSize:12 }}>€{SQUAD_GOAL.target - SQUAD_GOAL.current} απομένει</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'give' && (
+        <div className="fade-in">
+          {/* Give balance */}
+          <div style={{
+            background:`linear-gradient(135deg, rgba(16,185,129,0.2), rgba(0,180,216,0.1))`,
+            borderRadius:18, padding:18, marginBottom:16, border:`1px solid ${C.green}33`,
+          }}>
+            <div style={{ color:C.textMuted, fontSize:12, fontWeight:700 }}>Υπόλοιπο Δωρεών</div>
+            <div style={{ color:C.green, fontSize:28, fontWeight:900 }}>€{CHILD.buckets.give.toFixed(2)}</div>
+          </div>
+          {/* NBG matches badge */}
+          <div style={{
+            background:'rgba(245,200,66,0.12)', border:`1px solid ${C.gold}44`,
+            borderRadius:12, padding:'10px 14px', marginBottom:16,
+            display:'flex', alignItems:'center', gap:8,
+          }}>
+            <span style={{ fontSize:20 }}>🏦</span>
+            <span style={{ color:C.gold, fontWeight:800, fontSize:12 }}>NBG διπλασιάζει την δωρεά σου! Δώσε €5, πάνε €10!</span>
+          </div>
+          {/* NGOs */}
+          {NGOS.map(ngo => (
+            <div key={ngo.id} onClick={() => setSelectedNgo(ngo.id === selectedNgo ? null : ngo.id)}
+              style={{
+                background: selectedNgo === ngo.id ? 'rgba(16,185,129,0.12)' : C.card,
+                borderRadius:16, padding:'14px 16px', marginBottom:10,
+                border: selectedNgo === ngo.id ? `1.5px solid ${C.green}55` : `1px solid ${C.border}`,
+                cursor:'pointer', display:'flex', alignItems:'center', gap:12,
+                transition:'all 0.2s',
+              }}>
+              <span style={{ fontSize:28 }}>{ngo.icon}</span>
+              <div style={{ flex:1 }}>
+                <div style={{ color:C.textPrimary, fontWeight:800, fontSize:14 }}>{ngo.name}</div>
+                <div style={{ color:C.textMuted, fontSize:12 }}>{ngo.desc}</div>
+              </div>
+              <div style={{
+                width:22, height:22, borderRadius:'50%',
+                border: `2px solid ${selectedNgo === ngo.id ? C.green : C.border}`,
+                background: selectedNgo === ngo.id ? C.green : 'transparent',
+                display:'flex', alignItems:'center', justifyContent:'center',
+              }}>
+                {selectedNgo === ngo.id && <span style={{ color:'#fff', fontSize:12 }}>✓</span>}
+              </div>
+            </div>
+          ))}
+          {selectedNgo && !donated && (
+            <button onClick={() => setDonated(true)} style={{
+              width:'100%', padding:'16px', borderRadius:16, cursor:'pointer', fontFamily:'Nunito',
+              background:`linear-gradient(135deg, ${C.green}, #34D399)`,
+              border:'none', color:'#fff', fontWeight:900, fontSize:16, marginTop:8,
+              boxShadow:`0 4px 20px ${C.green}44`,
+            }}>🌱 Κάνε Δωρεά €5.00</button>
+          )}
+          {donated && (
+            <div className="slide-up" style={{
+              background:'rgba(16,185,129,0.15)', border:`1px solid ${C.green}44`,
+              borderRadius:16, padding:20, textAlign:'center', marginTop:8,
+            }}>
+              <div style={{ fontSize:36, marginBottom:8 }}>🎉</div>
+              <div style={{ color:C.green, fontWeight:900, fontSize:16 }}>Η δωρεά σου έγινε!</div>
+              <div style={{ color:C.textMuted, fontSize:13 }}>€10 θα φτάσουν χάρη στο NBG</div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── SCREEN: PARENT HOME ──────────────────────────────────────────────────────
+function ParentHomeScreen({ onNav }) {
+  return (
+    <div style={{ padding:'56px 18px 90px', background:C.bg, minHeight:'100%' }}>
+      <div className="slide-up" style={{ marginBottom:20 }}>
+        <div style={{ color:C.textMuted, fontSize:12, fontWeight:700 }}>Καλημέρα!</div>
+        <div style={{ color:C.textPrimary, fontSize:22, fontWeight:900 }}>Οικογένεια Παπαδόπουλου 👨‍👩‍👧</div>
+      </div>
+
+      {/* Summary card */}
+      <div className="slide-up" style={{
+        animationDelay:'0.05s',
+        background:`linear-gradient(135deg, #003087 0%, #0050c8 60%, #00B4D8 100%)`,
+        borderRadius:22, padding:22, marginBottom:18,
+        boxShadow:'0 8px 32px rgba(0,48,135,0.5)', position:'relative', overflow:'hidden',
+      }}>
+        <div style={{ position:'absolute', inset:0, background:'linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent)', backgroundSize:'200% 100%', animation:'shimmer 3s linear infinite' }}/>
+        <div style={{ color:'rgba(255,255,255,0.65)', fontSize:11, fontWeight:700, letterSpacing:0.5 }}>ΣΥΝΟΛΙΚΟ ΥΠΟΛΟΙΠΟ ΟΙΚΟΓΕΝΕΙΑΣ</div>
+        <div style={{ color:'#fff', fontSize:34, fontWeight:900, marginTop:4 }}>€125.50</div>
+        <div style={{ display:'flex', gap:16, marginTop:12 }}>
+          <div style={{ color:'rgba(255,255,255,0.7)', fontSize:12, fontWeight:700 }}>
+            <span style={{ color:C.green }}>●</span> 2 παιδιά ενεργά
+          </div>
+          <div style={{ color:'rgba(255,255,255,0.7)', fontSize:12, fontWeight:700 }}>
+            <span style={{ color:C.gold }}>●</span> 1 αίτημα εκκρεμεί
+          </div>
+        </div>
+      </div>
+
+      {/* Children cards */}
+      <div style={{ color:C.textMuted, fontSize:11, fontWeight:800, marginBottom:12, letterSpacing:0.5, textTransform:'uppercase' }}>Παιδιά</div>
+      {[
+        { name:'Νίκος', age:14, level:4, badge:'Navigator', balance:91.00, health:74, status:'green', initial:'Ν', color:`linear-gradient(135deg, ${C.primary}, ${C.teal})` },
+        { name:'Μαρία', age:10, level:2, badge:'Explorer', balance:34.50, health:55, status:'yellow', initial:'Μ', color:`linear-gradient(135deg, #A78BFA, #7C3AED)` },
+      ].map((child,i) => (
+        <div key={i} className="slide-up" style={{
+          animationDelay:`${0.08+i*0.04}s`,
+          background:C.card, borderRadius:18, padding:18, marginBottom:12,
+          border:`1px solid ${C.border}`, cursor:'pointer',
+          transition:'all 0.2s',
+        }}
+          onMouseEnter={e => { e.currentTarget.style.border=`1px solid rgba(0,180,216,0.3)`; }}
+          onMouseLeave={e => { e.currentTarget.style.border=`1px solid ${C.border}`; }}
+        >
+          <div style={{ display:'flex', alignItems:'center', gap:14 }}>
+            <div style={{ position:'relative' }}>
+              <div style={{
+                width:50, height:50, borderRadius:'50%', background:child.color,
+                display:'flex', alignItems:'center', justifyContent:'center',
+                color:'#fff', fontWeight:900, fontSize:20,
+              }}>{child.initial}</div>
+              <div style={{
+                position:'absolute', bottom:0, right:0, width:14, height:14, borderRadius:'50%',
+                background: child.status === 'green' ? C.green : C.gold,
+                border:'2px solid #08091A',
+                animation: child.status === 'green' ? 'pulseDot 2s ease infinite' : 'none',
+              }}/>
+            </div>
+            <div style={{ flex:1 }}>
+              <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+                <span style={{ color:C.textPrimary, fontWeight:800, fontSize:16 }}>{child.name}</span>
+                <span style={{ background:'rgba(255,255,255,0.08)', borderRadius:99, padding:'2px 8px', color:C.textMuted, fontSize:10, fontWeight:700 }}>{child.badge}</span>
+              </div>
+              <div style={{ color:C.textMuted, fontSize:12 }}>{child.age} ετών · Lvl {child.level}</div>
+            </div>
+            <div style={{ textAlign:'right' }}>
+              <div style={{ color:C.textPrimary, fontWeight:900, fontSize:16 }}>€{child.balance.toFixed(2)}</div>
+              <div style={{ color: child.health >= 70 ? C.green : C.gold, fontSize:11, fontWeight:700 }}>Υγεία {child.health}%</div>
+            </div>
+          </div>
+        </div>
+      ))}
+
+      {/* Quick actions */}
+      <div style={{ color:C.textMuted, fontSize:11, fontWeight:800, marginBottom:12, letterSpacing:0.5, textTransform:'uppercase', marginTop:8 }}>Γρήγορες Ενέργειες</div>
+      <div style={{ display:'flex', gap:10 }}>
+        {[
+          { label:'Στείλε Χρήματα', icon:'💸', screen:'parent-send' },
+          { label:'Ορίσε Όριο', icon:'⚙️' },
+          { label:'Αναφορά', icon:'📊' },
+        ].map((a,i) => (
+          <button key={i} onClick={() => a.screen && onNav(a.screen)}
+            style={{
+              flex:1, background:C.cardEl, border:`1px solid ${C.border}`,
+              borderRadius:16, padding:'14px 8px', cursor:'pointer',
+              display:'flex', flexDirection:'column', alignItems:'center', gap:6,
+              transition:'all 0.15s',
+            }}
+            onMouseDown={e => e.currentTarget.style.transform='scale(0.94)'}
+            onMouseUp={e => e.currentTarget.style.transform='scale(1)'}
+          >
+            <span style={{ fontSize:24 }}>{a.icon}</span>
+            <span style={{ color:C.textMuted, fontSize:10, fontWeight:700, fontFamily:'Nunito', textAlign:'center' }}>{a.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── SCREEN: PARENT REQUESTS ──────────────────────────────────────────────────
+function ParentRequestsScreen({ onRequestApproved }) {
+  const [approved, setApproved] = useState(false);
+  const [rejected, setRejected] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+
+  const handleApprove = () => {
+    setApproved(true);
+    setShowConfetti(true);
+    onRequestApproved();
+    setTimeout(() => setShowConfetti(false), 1200);
+  };
+
+  return (
+    <div style={{ padding:'56px 18px 90px', background:C.bg, minHeight:'100%', position:'relative' }}>
+      <Confetti active={showConfetti}/>
+      <div className="slide-up" style={{ marginBottom:20 }}>
+        <div style={{ color:C.textPrimary, fontSize:22, fontWeight:900 }}>🔔 Αιτήματα</div>
+      </div>
+
+      {!approved && !rejected ? (
+        <div className="slide-up" style={{ animationDelay:'0.05s', background:C.card, borderRadius:20, padding:20, border:`1px solid ${C.border}` }}>
+          <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:16 }}>
+            <div style={{
+              width:50, height:50, borderRadius:'50%',
+              background:`linear-gradient(135deg, ${C.primary}, ${C.teal})`,
+              display:'flex', alignItems:'center', justifyContent:'center',
+              color:'#fff', fontWeight:900, fontSize:20,
+            }}>Ν</div>
+            <div style={{ flex:1 }}>
+              <div style={{ color:C.textPrimary, fontWeight:800, fontSize:15 }}>Νίκος Παπαδόπουλος</div>
+              <div style={{ color:C.textMuted, fontSize:12 }}>πριν 5 λεπτά</div>
+            </div>
+            <div style={{
+              background:'rgba(245,200,66,0.15)', border:`1px solid ${C.gold}44`,
+              borderRadius:99, padding:'4px 10px',
+              color:C.gold, fontWeight:800, fontSize:12,
+            }}>Εκκρεμεί</div>
+          </div>
+
+          <div style={{
+            background:'rgba(255,255,255,0.04)', borderRadius:14, padding:16, marginBottom:16,
+            border:`1px solid rgba(255,255,255,0.06)`,
+          }}>
+            <div style={{ color:C.textMuted, fontSize:11, fontWeight:700, marginBottom:6 }}>ΑΙΤΗΜΑ ΧΡΗΜΑΤΩΝ</div>
+            <div style={{ color:C.textPrimary, fontSize:32, fontWeight:900, marginBottom:6 }}>€12.00</div>
+            <div style={{ color:C.textPrimary, fontSize:14, fontWeight:700 }}>🎬 "Για σινεμά με φίλους"</div>
+          </div>
+
+          <div style={{ display:'flex', gap:10 }}>
+            <button onClick={handleApprove}
+              style={{
+                flex:1, padding:'14px', borderRadius:14, cursor:'pointer', fontFamily:'Nunito',
+                background:`linear-gradient(135deg, ${C.green}, #34D399)`,
+                border:'none', color:'#fff', fontWeight:900, fontSize:15,
+                boxShadow:`0 4px 20px ${C.green}44`,
+                transition:'all 0.15s',
+              }}
+              onMouseDown={e => e.currentTarget.style.transform='scale(0.96)'}
+              onMouseUp={e => e.currentTarget.style.transform='scale(1)'}
+            >✓ Έγκριση</button>
+            <button onClick={() => setRejected(true)}
+              style={{
+                flex:1, padding:'14px', borderRadius:14, cursor:'pointer', fontFamily:'Nunito',
+                background:'rgba(239,68,68,0.15)', border:`1px solid ${C.red}44`,
+                color:C.red, fontWeight:900, fontSize:15,
+                transition:'all 0.15s',
+              }}
+              onMouseDown={e => e.currentTarget.style.transform='scale(0.96)'}
+              onMouseUp={e => e.currentTarget.style.transform='scale(1)'}
+            >✗ Απόρριψη</button>
+          </div>
+        </div>
+      ) : approved ? (
+        <div className="slide-up fade-in" style={{
+          background:'rgba(16,185,129,0.12)', border:`1px solid ${C.green}44`,
+          borderRadius:20, padding:36, textAlign:'center',
+        }}>
+          <div style={{ fontSize:56, marginBottom:12 }}>🎉</div>
+          <div style={{ color:C.green, fontWeight:900, fontSize:20, marginBottom:8 }}>Εγκρίθηκε!</div>
+          <div style={{ color:C.textPrimary, fontWeight:700, fontSize:16, marginBottom:4 }}>€12 εστάλη στον Νίκο!</div>
+          <div style={{ color:C.textMuted, fontSize:13 }}>Το ποσό μεταφέρθηκε στο bucket "Ξοδεύω"</div>
+        </div>
+      ) : (
+        <div className="fade-in" style={{
+          background:'rgba(239,68,68,0.1)', border:`1px solid ${C.red}33`,
+          borderRadius:20, padding:36, textAlign:'center',
+        }}>
+          <div style={{ fontSize:48, marginBottom:12 }}>❌</div>
+          <div style={{ color:C.red, fontWeight:900, fontSize:18 }}>Απορρίφθηκε</div>
+          <div style={{ color:C.textMuted, fontSize:13, marginTop:8 }}>Ο Νίκος θα ενημερωθεί</div>
+        </div>
+      )}
+
+      <div style={{ marginTop:24 }}>
+        <div style={{ color:C.textMuted, fontSize:11, fontWeight:800, marginBottom:12, letterSpacing:0.5, textTransform:'uppercase' }}>Ιστορικό Αιτημάτων</div>
+        {[
+          { name:'Νίκος', amount:'€8', desc:'Για φαγητό', status:'approved', time:'2 μέρες πριν' },
+          { name:'Μαρία', amount:'€5', desc:'Αγορά βιβλίου', status:'approved', time:'4 μέρες πριν' },
+        ].map((r,i) => (
+          <div key={i} style={{ background:C.card, borderRadius:14, padding:'14px 16px', marginBottom:8, border:`1px solid ${C.border}`, display:'flex', alignItems:'center', gap:12 }}>
+            <div style={{
+              width:36, height:36, borderRadius:'50%',
+              background:`linear-gradient(135deg, ${C.primary}, ${C.teal})`,
+              display:'flex', alignItems:'center', justifyContent:'center',
+              color:'#fff', fontWeight:800, fontSize:14,
+            }}>{r.name[0]}</div>
+            <div style={{ flex:1 }}>
+              <div style={{ color:C.textPrimary, fontWeight:700, fontSize:13 }}>{r.name} · {r.amount}</div>
+              <div style={{ color:C.textMuted, fontSize:11 }}>{r.desc} · {r.time}</div>
+            </div>
+            <div style={{ color:C.green, fontSize:12, fontWeight:800 }}>✅ Εγκρίθηκε</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── SCREEN: PARENT SEND ──────────────────────────────────────────────────────
+function ParentSendScreen() {
+  const [amount, setAmount] = useState('');
+  const [selected, setSelected] = useState(null);
+  const [sent, setSent] = useState(false);
+
+  return (
+    <div style={{ padding:'56px 18px 90px', background:C.bg, minHeight:'100%' }}>
+      <div className="slide-up" style={{ marginBottom:20 }}>
+        <div style={{ color:C.textPrimary, fontSize:22, fontWeight:900 }}>💸 Στείλε Χρήματα</div>
+      </div>
+      {!sent ? (
+        <>
+          <div style={{ color:C.textMuted, fontSize:12, fontWeight:700, marginBottom:10, letterSpacing:0.5, textTransform:'uppercase' }}>Επίλεξε παιδί</div>
+          <div style={{ display:'flex', flexDirection:'column', gap:10, marginBottom:18 }}>
+            {['Νίκος','Μαρία'].map((n,i) => (
+              <div key={n} onClick={() => setSelected(n)}
+                style={{
+                  background: selected === n ? 'rgba(0,48,135,0.25)' : C.card,
+                  borderRadius:16, padding:'14px 16px', cursor:'pointer',
+                  border: selected === n ? `1.5px solid ${C.teal}` : `1px solid ${C.border}`,
+                  display:'flex', alignItems:'center', gap:12, transition:'all 0.2s',
+                }}>
+                <div style={{ width:40, height:40, borderRadius:'50%', background:`linear-gradient(135deg, ${C.primary}, ${C.teal})`, display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontWeight:900 }}>
+                  {n[0]}
+                </div>
+                <div style={{ flex:1 }}>
+                  <div style={{ color:C.textPrimary, fontWeight:800 }}>{n}</div>
+                  <div style={{ color:C.textMuted, fontSize:12 }}>€{i===0?'91.00':'34.50'} υπόλοιπο</div>
+                </div>
+                {selected === n && <span style={{ color:C.teal, fontSize:20 }}>✓</span>}
+              </div>
+            ))}
+          </div>
+
+          <div style={{ color:C.textMuted, fontSize:12, fontWeight:700, marginBottom:10, letterSpacing:0.5, textTransform:'uppercase' }}>Ποσό</div>
+          <div style={{ background:C.card, borderRadius:16, padding:'14px 18px', marginBottom:18, border:`1px solid ${C.border}`, display:'flex', alignItems:'center' }}>
+            <span style={{ color:C.textMuted, fontSize:22, fontWeight:900, marginRight:8 }}>€</span>
+            <input value={amount} onChange={e => setAmount(e.target.value)}
+              placeholder="0.00" type="number"
+              style={{
+                background:'none', border:'none', outline:'none', flex:1,
+                color:C.textPrimary, fontWeight:900, fontSize:24, fontFamily:'Nunito',
+              }}/>
+          </div>
+
+          {/* Quick amounts */}
+          <div style={{ display:'flex', gap:10, marginBottom:24 }}>
+            {['5','10','20','50'].map(v => (
+              <button key={v} onClick={() => setAmount(v)} style={{
+                flex:1, background: amount===v ? `rgba(0,180,216,0.2)` : C.cardEl,
+                border: amount===v ? `1px solid ${C.teal}` : `1px solid ${C.border}`,
+                borderRadius:10, padding:'8px 0', cursor:'pointer', color: amount===v ? C.teal : C.textMuted,
+                fontWeight:800, fontSize:13, fontFamily:'Nunito',
+              }}>€{v}</button>
+            ))}
+          </div>
+
+          <button onClick={() => selected && amount && setSent(true)}
+            style={{
+              width:'100%', padding:'16px', borderRadius:16, cursor: selected && amount ? 'pointer' : 'not-allowed',
+              background: selected && amount ? `linear-gradient(135deg, ${C.teal}, ${C.primaryL})` : 'rgba(255,255,255,0.08)',
+              border:'none', color: selected && amount ? '#fff' : C.textMuted,
+              fontWeight:900, fontSize:16, fontFamily:'Nunito',
+              boxShadow: selected && amount ? `0 4px 20px rgba(0,180,216,0.4)` : 'none',
+              transition:'all 0.2s',
+            }}>Αποστολή →</button>
+        </>
+      ) : (
+        <div className="slide-up" style={{ textAlign:'center', paddingTop:40 }}>
+          <div style={{ fontSize:64, marginBottom:16 }}>🎉</div>
+          <div style={{ color:C.green, fontWeight:900, fontSize:24, marginBottom:8 }}>Εστάλη!</div>
+          <div style={{ color:C.textPrimary, fontWeight:800, fontSize:18 }}>€{amount} → {selected}</div>
+          <div style={{ color:C.textMuted, fontSize:13, marginTop:8 }}>Το ποσό μεταφέρθηκε άμεσα</div>
+          <button onClick={() => { setSent(false); setAmount(''); setSelected(null); }} style={{
+            marginTop:32, background:`linear-gradient(135deg, ${C.teal}, ${C.primaryL})`,
+            border:'none', borderRadius:14, padding:'14px 32px', color:'#fff',
+            fontWeight:800, fontSize:14, cursor:'pointer', fontFamily:'Nunito',
+          }}>Νέα αποστολή</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── SCREEN: PARENT SETTINGS ──────────────────────────────────────────────────
+function ParentSettingsScreen() {
+  return (
+    <div style={{ padding:'56px 18px 90px', background:C.bg, minHeight:'100%' }}>
+      <div className="slide-up" style={{ marginBottom:20 }}>
+        <div style={{ color:C.textPrimary, fontSize:22, fontWeight:900 }}>⚙️ Ρυθμίσεις</div>
+      </div>
+      {[
+        { icon:'🔔', label:'Ειδοποιήσεις', sub:'Αιτήματα, κινήσεις, αναφορές' },
+        { icon:'🔒', label:'Ασφάλεια', sub:'PIN, Biometrics, 2FA' },
+        { icon:'👨‍👩‍👧', label:'Διαχείριση Οικογένειας', sub:'Προσθήκη/αφαίρεση παιδιών' },
+        { icon:'💳', label:'Τραπεζικός Λογαριασμός', sub:'Σύνδεση NBG λογαριασμού' },
+        { icon:'📋', label:'Αναφορές & Εξαγωγή', sub:'Μηνιαίες αναφορές PDF' },
+        { icon:'ℹ️', label:'Βοήθεια & Υποστήριξη', sub:'Chat, FAQ, Τηλέφωνο' },
+      ].map((item, i) => (
+        <div key={i} style={{
+          background:C.card, borderRadius:16, padding:'14px 16px', marginBottom:10,
+          border:`1px solid ${C.border}`, display:'flex', alignItems:'center', gap:14, cursor:'pointer',
+          transition:'all 0.2s',
+        }}
+          onMouseEnter={e => e.currentTarget.style.border=`1px solid rgba(0,180,216,0.3)`}
+          onMouseLeave={e => e.currentTarget.style.border=`1px solid ${C.border}`}
+        >
+          <div style={{ width:40, height:40, borderRadius:12, background:'rgba(255,255,255,0.06)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:20 }}>
+            {item.icon}
+          </div>
+          <div style={{ flex:1 }}>
+            <div style={{ color:C.textPrimary, fontWeight:700, fontSize:14 }}>{item.label}</div>
+            <div style={{ color:C.textMuted, fontSize:11 }}>{item.sub}</div>
+          </div>
+          <div style={{ color:C.textMuted, fontSize:18 }}>›</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── MODE SWITCHER ────────────────────────────────────────────────────────────
+function ModeSwitcher({ mode, onSwitch }) {
+  return (
+    <div style={{
+      position:'absolute', top:12, left:'50%', transform:'translateX(-50%)',
+      display:'flex', background:'rgba(255,255,255,0.06)',
+      borderRadius:99, padding:3, border:`1px solid rgba(255,255,255,0.1)`,
+      zIndex:200, backdropFilter:'blur(12px)',
+    }}>
+      {[
+        { id:'child', label:'Παιδί' },
+        { id:'parent', label:'Γονέας' },
+      ].map(m => (
+        <button key={m.id} onClick={() => onSwitch(m.id)} style={{
+          padding:'5px 16px', borderRadius:99, border:'none', cursor:'pointer',
+          background: mode === m.id ? `linear-gradient(135deg, ${C.primary}, ${C.primaryL})` : 'transparent',
+          color: mode === m.id ? '#fff' : C.textMuted,
+          fontWeight:800, fontSize:11, fontFamily:'Nunito',
+          transition:'all 0.2s', whiteSpace:'nowrap',
+        }}>{m.label}</button>
+      ))}
+    </div>
+  );
+}
+
+// ─── APP ──────────────────────────────────────────────────────────────────────
+function App() {
+  const [screen, setScreen] = useState('login');
+  const [mode, setMode] = useState('child');
+  const [requestBadge, setRequestBadge] = useState(1);
+  const [prevScreen, setPrevScreen] = useState(null);
+  const [animDir, setAnimDir] = useState('right');
+
+  const isParent = screen.startsWith('parent');
+
+  const handleNav = (newScreen) => {
+    setPrevScreen(screen);
+    const goingBack = ['home','parent-home'].includes(newScreen);
+    setAnimDir(goingBack ? 'left' : 'right');
+    setScreen(newScreen);
+  };
+
+  const handleModeSwitch = (m) => {
+    setMode(m);
+    if (m === 'child') handleNav('home');
+    else handleNav('parent-home');
+  };
+
+  const isLogin = screen === 'login';
+
+  const renderScreen = () => {
+    const cls = animDir === 'right' ? 'slide-in' : 'slide-in-left';
+    const wrap = (el) => <div key={screen} className={cls} style={{ position:'absolute', inset:0 }}>{el}</div>;
+    switch(screen) {
+      case 'login': return wrap(<LoginScreen onNav={handleNav}/>);
+      case 'home': return wrap(<HomeScreen onNav={handleNav}/>);
+      case 'academy': return wrap(<AcademyScreen onNav={handleNav}/>);
+      case 'card': return wrap(<CardScreen/>);
+      case 'stats': return wrap(<StatsScreen/>);
+      case 'goals': return wrap(<GoalsScreen/>);
+      case 'parent-home': return wrap(<ParentHomeScreen onNav={handleNav}/>);
+      case 'parent-requests': return wrap(<ParentRequestsScreen onRequestApproved={() => setRequestBadge(0)}/>);
+      case 'parent-send': return wrap(<ParentSendScreen/>);
+      case 'parent-settings': return wrap(<ParentSettingsScreen/>);
+      default: return wrap(<HomeScreen onNav={handleNav}/>);
+    }
+  };
+
+  return (
+    <div style={{
+      minHeight:'100vh', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
+      background:'#06080F', position:'relative', overflow:'hidden',
+      fontFamily:'Nunito',
+    }}>
+      {/* Animated mesh background */}
+      <div style={{
+        position:'fixed', inset:0, zIndex:0, pointerEvents:'none',
+        background:'radial-gradient(ellipse at 20% 50%, rgba(0,48,135,0.18) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(0,180,216,0.12) 0%, transparent 50%), radial-gradient(ellipse at 60% 80%, rgba(167,139,250,0.08) 0%, transparent 50%)',
+        backgroundSize:'400% 400%',
+        animation:'meshMove 12s ease infinite',
+      }}/>
+
+      {/* Desktop header */}
+      <div style={{ textAlign:'center', marginBottom:24, zIndex:1, position:'relative' }}>
+        <div style={{ display:'flex', alignItems:'center', gap:12, justifyContent:'center', marginBottom:4 }}>
+          <div style={{
+            width:36, height:36, borderRadius:10,
+            background:`linear-gradient(135deg, ${C.primary}, ${C.primaryL})`,
+            display:'flex', alignItems:'center', justifyContent:'center',
+            color:'#fff', fontWeight:900, fontSize:16,
+          }}>N</div>
+          <div>
+            <span style={{ color:C.textPrimary, fontWeight:900, fontSize:22, letterSpacing:0.5 }}>Next Jr. </span>
+            <span style={{ color:C.gold, fontWeight:900, fontSize:22 }}>by NBG</span>
+          </div>
+        </div>
+        <div style={{ color:C.textMuted, fontSize:12, fontWeight:600, letterSpacing:0.5 }}>
+          Powered by National Bank of Greece
+        </div>
+      </div>
+
+      {/* Phone mockup */}
+      <div style={{
+        width:390, height:844,
+        background:C.bg,
+        borderRadius:50, position:'relative', overflow:'hidden',
+        zIndex:1,
+        boxShadow:`
+          0 0 0 1px rgba(255,255,255,0.08),
+          0 0 80px rgba(0,180,216,0.15),
+          0 32px 80px rgba(0,0,0,0.8),
+          inset 0 0 0 1px rgba(255,255,255,0.04)
+        `,
+        border:'1px solid rgba(255,255,255,0.07)',
+      }}>
+        {/* Phone notch */}
+        <div style={{
+          position:'absolute', top:0, left:'50%', transform:'translateX(-50%)',
+          width:120, height:36, background:'#06080F', borderRadius:'0 0 20px 20px', zIndex:300,
+        }}>
+          <div style={{ position:'absolute', top:10, left:'50%', transform:'translateX(-50%)', width:60, height:4, background:'rgba(255,255,255,0.15)', borderRadius:99 }}/>
+        </div>
+
+        {/* Screen content */}
+        <div className="phone-screen">
+          <div className="screen-content" style={{ top:36 }}>
+            {renderScreen()}
+          </div>
+        </div>
+
+        {/* Nav */}
+        {!isLogin && (
+          isParent
+            ? <ParentNav screen={screen} onNav={handleNav} requestBadge={requestBadge}/>
+            : <ChildNav screen={screen} onNav={handleNav}/>
+        )}
+
+        {/* Mode switcher */}
+        {!isLogin && <ModeSwitcher mode={isParent ? 'parent' : 'child'} onSwitch={handleModeSwitch}/>}
+      </div>
+
+      {/* Bottom hint */}
+      <div style={{ color:C.textMuted, fontSize:11, fontWeight:600, marginTop:20, zIndex:1 }}>
+        Κάνε κλικ στα κουμπιά για να πλοηγηθείς · Demo v1.0
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

@@ -1,19 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { Plus, Users, Heart, Trophy, Flame } from "lucide-react";
+import React, { useState } from "react";
+import { Plus, Users, Heart, Trophy, Flame, Target, Gamepad2, Bike, Plane, Globe, Star, Gift } from "lucide-react";
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
 
 const MOCK_GOALS = [
-  { id: 1, emoji: "🎮", title: "PlayStation 5",      target: 250, saved: 87.5, deadline: "Ιούν 2026", color: "#818CF8" },
-  { id: 2, emoji: "🚲", title: "Ποδήλατο",           target: 180, saved: 180,  deadline: "Μαρ 2026",  color: "#06D6A0", completed: true },
-  { id: 3, emoji: "✈️", title: "Εκδρομή καλοκαίρι",  target: 150, saved: 30,   deadline: "Αυγ 2026",  color: "#00B4D8" },
+  { id: 1, Icon: Gamepad2, title: "PlayStation 5",      target: 250, saved: 87.5, deadline: "Ιούν 2026", color: "#818CF8" },
+  { id: 2, Icon: Bike,     title: "Ποδήλατο",           target: 180, saved: 180,  deadline: "Μαρ 2026",  color: "#06D6A0", completed: true },
+  { id: 3, Icon: Plane,    title: "Εκδρομή καλοκαίρι",  target: 150, saved: 30,   deadline: "Αυγ 2026",  color: "#00B4D8" },
 ];
 
 const MOCK_SQUAD = [
   {
-    id: 1, emoji: "🎡", title: "Lunapark με παρέα",
+    id: 1, Icon: Star, title: "Lunapark με παρέα",
     target: 60, saved: 42,
     members: ["Νίκος", "Γιώτα", "Πέτρος"],
     myContrib: 14,
@@ -24,9 +24,9 @@ const MOCK_GIVE = {
   balance: 5.0,
   nbgMatch: 5.0,
   ngoList: [
-    { id: 1, name: "UNICEF Greece",              emoji: "🌍", impact: "1€ = εμβόλιο για 1 παιδί" },
-    { id: 2, name: "Αρκτούρος",                   emoji: "🐻", impact: "2€ = τροφή αρκούδας για 1 μέρα" },
-    { id: 3, name: "Το Χαμόγελο του Παιδιού",    emoji: "❤️", impact: "3€ = γεύμα για 2 παιδιά" },
+    { id: 1, Icon: Globe, name: "UNICEF Greece",           impact: "1€ = εμβόλιο για 1 παιδί" },
+    { id: 2, Icon: Star,  name: "Αρκτούρος",               impact: "2€ = τροφή αρκούδας για 1 μέρα" },
+    { id: 3, Icon: Heart, name: "Το Χαμόγελο του Παιδιού", impact: "3€ = γεύμα για 2 παιδιά" },
   ],
 };
 
@@ -40,7 +40,9 @@ function GoalCard({ goal }: { goal: (typeof MOCK_GOALS)[0] & { completed?: boole
     <div className={`bg-card rounded-2xl p-4 border flex flex-col gap-3 ${done ? "border-emerald-500/40" : "border-border"}`}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-2xl">{goal.emoji}</span>
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${goal.color}22`, border: `1px solid ${goal.color}44` }}>
+            <goal.Icon className="w-5 h-5" style={{ color: goal.color }} />
+          </div>
           <div>
             <p className="text-sm font-extrabold text-white">{goal.title}</p>
             <p className="text-xs text-muted-foreground">Έως {goal.deadline}</p>
@@ -75,7 +77,9 @@ function SquadGoalCard({ squad }: { squad: (typeof MOCK_SQUAD)[0] }) {
   return (
     <div className="bg-card rounded-2xl p-4 border border-[#F59E0B]/30 flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <span className="text-2xl">{squad.emoji}</span>
+        <div className="w-9 h-9 rounded-xl bg-[#F59E0B]/20 border border-[#F59E0B]/30 flex items-center justify-center">
+          <squad.Icon className="w-5 h-5 text-[#F59E0B]" />
+        </div>
         <div className="flex-1">
           <p className="text-sm font-extrabold text-white">{squad.title}</p>
           <div className="flex items-center gap-1 mt-0.5">
@@ -108,7 +112,7 @@ function GiveSection() {
   if (donated) {
     return (
       <div className="bg-[#818CF8]/10 border border-[#818CF8]/40 rounded-2xl p-6 flex flex-col items-center gap-3 text-center">
-        <span className="text-5xl">💜</span>
+        <Heart className="w-12 h-12 text-[#818CF8]" />
         <p className="text-white font-extrabold text-lg">Η δωρεά έγινε!</p>
         <p className="text-muted-foreground text-sm">
           Δώρισες <span className="text-white font-bold">€{MOCK_GIVE.balance.toFixed(2)}</span> και η NBG πρόσθεσε άλλα{" "}
@@ -143,7 +147,9 @@ function GiveSection() {
           }`}
         >
           <div className="flex items-center gap-3">
-            <span className="text-2xl">{ngo.emoji}</span>
+            <div className="w-9 h-9 rounded-xl bg-[#818CF8]/20 border border-[#818CF8]/30 flex items-center justify-center shrink-0">
+              <ngo.Icon className="w-5 h-5 text-[#818CF8]" />
+            </div>
             <div>
               <p className="text-sm font-bold text-white">{ngo.name}</p>
               <p className="text-xs text-muted-foreground">{ngo.impact}</p>
@@ -158,7 +164,7 @@ function GiveSection() {
           onClick={() => setDonated(true)}
           className="w-full py-3 rounded-2xl bg-[#818CF8] text-white font-extrabold text-sm hover:bg-[#6d58f0] transition-colors"
         >
-          Δωρισέ €{MOCK_GIVE.balance.toFixed(2)} — NBG θα διπλασιάσει! 🎉
+          Δωρισέ €{MOCK_GIVE.balance.toFixed(2)} — NBG θα διπλασιάσει!
         </button>
       )}
     </div>
@@ -172,17 +178,17 @@ type Tab = "goals" | "squad" | "give";
 export default function GoalsPage() {
   const [tab, setTab] = useState<Tab>("goals");
 
-  const tabs: { id: Tab; label: string; icon: string }[] = [
-    { id: "goals", label: "Στόχοι", icon: "🎯" },
-    { id: "squad", label: "Squad",  icon: "👥" },
-    { id: "give",  label: "Δωρεά",  icon: "💜" },
+  const tabs: { id: Tab; label: string; TabIcon: React.ElementType }[] = [
+    { id: "goals", label: "Στόχοι", TabIcon: Target },
+    { id: "squad", label: "Squad",  TabIcon: Users },
+    { id: "give",  label: "Δωρεά",  TabIcon: Heart },
   ];
 
   return (
     <div className="py-4 flex flex-col gap-5 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-extrabold text-white mb-0.5">Στόχοι 🎯</h2>
+          <h2 className="text-2xl font-extrabold text-white mb-0.5">Στόχοι</h2>
           <p className="text-muted-foreground text-sm">Αποταμίευση, Squad & Δωρεά</p>
         </div>
         <button type="button" className="w-9 h-9 rounded-full bg-[#F59E0B] flex items-center justify-center hover:bg-[#e08e0a] transition-colors">
@@ -196,11 +202,12 @@ export default function GoalsPage() {
           <button
             key={t.id} type="button"
             onClick={() => setTab(t.id)}
-            className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
               tab === t.id ? "bg-[#1E3A8A] text-white shadow" : "text-muted-foreground hover:text-white"
             }`}
           >
-            {t.icon} {t.label}
+            <t.TabIcon className="w-3.5 h-3.5" />
+            {t.label}
           </button>
         ))}
       </div>
@@ -210,7 +217,7 @@ export default function GoalsPage() {
           <div className="bg-[#F59E0B]/10 border border-[#F59E0B]/30 rounded-2xl px-4 py-3 flex items-center gap-3">
             <Flame className="w-5 h-5 text-[#F59E0B] shrink-0" />
             <p className="text-xs text-white font-semibold">
-              5 μέρες streak! Κέρδισες <span className="text-[#F59E0B] font-extrabold">+10 coins</span> στο Save bucket
+              5 μέρες streak — Κέρδισες <span className="text-[#F59E0B] font-extrabold">+10 coins</span> στο Save bucket
             </p>
           </div>
           {MOCK_GOALS.map((g) => <GoalCard key={g.id} goal={g} />)}

@@ -35,9 +35,9 @@ const BAR_DATA = [
 const HEALTH_SCORE = 72;
 
 const BUCKETS = [
-  { label: "Ξοδεύω",       pct: 62, color: "#F59E0B", emoji: "💸" },
-  { label: "Αποταμιεύω",  pct: 31, color: "#06D6A0", emoji: "🏦" },
-  { label: "Προσφέρω",    pct:  7, color: "#818CF8", emoji: "🌱" },
+  { label: "Ξοδεύω",      pct: 62, color: "#F59E0B" },
+  { label: "Αποταμιεύω", pct: 31, color: "#06D6A0" },
+  { label: "Προσφέρω",   pct:  7, color: "#818CF8" },
 ];
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -111,7 +111,7 @@ export default function StatsPage() {
     <div className="py-4 flex flex-col gap-6 animate-fade-in">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-extrabold text-white mb-0.5">Στατιστικά 📊</h2>
+        <h2 className="text-2xl font-extrabold text-white mb-0.5">Στατιστικά</h2>
         <p className="text-muted-foreground text-sm">Εβδομαδιαία εικόνα των οικονομικών σου</p>
       </div>
 
@@ -190,8 +190,9 @@ export default function StatsPage() {
           {BUCKETS.map((b) => (
             <div key={b.label}>
               <div className="flex justify-between mb-1">
-                <span className="text-xs font-semibold text-white">
-                  {b.emoji} {b.label}
+                <span className="text-xs font-semibold text-white flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: b.color }} />
+                  {b.label}
                 </span>
                 <span className="text-xs font-bold" style={{ color: b.color }}>
                   {b.pct}%

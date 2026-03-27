@@ -189,7 +189,7 @@ function ScheduledAllowance() {
 
         {active && (
           <p className="text-xs text-[#06D6A0] font-semibold bg-[#06D6A0]/10 rounded-xl px-3 py-2">
-            ✅ €{amount} {freqLabels[freq].toLowerCase()} — επόμενη αποστολή: Παρ 28 Μαρ
+            €{amount} {freqLabels[freq].toLowerCase()} — επόμενη αποστολή: Παρ 28 Μαρ
           </p>
         )}
       </div>
@@ -339,7 +339,7 @@ function ChoresSection() {
                     onClick={() => approveChore(chore.id)}
                     className="mt-1 text-[10px] bg-[#06D6A0]/20 text-[#06D6A0] px-2 py-1 rounded-lg font-bold hover:bg-[#06D6A0]/30 transition-colors"
                   >
-                    Έγκριση ✓
+                    Έγκριση
                   </button>
                 ) : chore.status === "approved" ? (
                   <span className="text-[10px] text-muted-foreground">Πληρώθηκε</span>
@@ -359,7 +359,7 @@ export default function SendPage() {
   return (
     <div className="py-4 space-y-5 animate-fade-in">
       <div>
-        <h2 className="text-2xl font-extrabold text-white">Αποστολή 💸</h2>
+        <h2 className="text-2xl font-extrabold text-white">Αποστολή</h2>
         <p className="text-sm text-muted-foreground">Χαρτζιλίκι, transfers & chores</p>
       </div>
       <InstantTransfer />

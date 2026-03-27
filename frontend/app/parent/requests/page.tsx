@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Check, X, Clock } from "lucide-react";
+import React, { useState } from "react";
+import { Check, X, Clock, AlertTriangle, Star, Zap, AlertCircle } from "lucide-react";
 import { MOCK_REQUESTS, MOCK_ALERTS, type MoneyRequest, type RequestStatus } from "@/lib/mock-data";
 
 // ─── Request Card ─────────────────────────────────────────────────────────────
@@ -43,7 +43,7 @@ function RequestCard({
       {/* Context */}
       <div className="bg-muted rounded-xl px-3 py-2 mb-4">
         <p className="text-xs text-muted-foreground">
-          📋 Τελευταίο αίτημα:{" "}
+          Τελευταίο αίτημα:{" "}
           <span className="text-white font-semibold">€{req.lastRequestAmount}</span>
           {" "}πριν{" "}
           <span className="text-white font-semibold">{req.lastRequestDaysAgo} μέρες</span>
@@ -72,7 +72,7 @@ function RequestCard({
         <div className={`text-center py-2 rounded-xl text-sm font-bold ${
           req.status === "approved" ? "bg-[#06D6A0]/10 text-[#06D6A0]" : "bg-[#FF6B6B]/10 text-[#FF6B6B]"
         }`}>
-          {req.status === "approved" ? "✅ Εγκρίθηκε — €" + req.amount + " στάλθηκαν" : "❌ Απορρίφθηκε"}
+          {req.status === "approved" ? "Εγκρίθηκε — €" + req.amount + " στάλθηκαν" : "Απορρίφθηκε"}
         </div>
       )}
     </div>
@@ -81,30 +81,33 @@ function RequestCard({
 
 // ─── Alerts Feed ─────────────────────────────────────────────────────────────
 
-function AlertsFeed() {
-  const ALERT_BORDER: Record<string, string> = {
-    limit_exceeded: "border-l-[#FF6B6B]",
-    unusual:        "border-l-[#F59E0B]",
-    milestone:      "border-l-[#06D6A0]",
-    mission:        "border-l-[#00B4D8]",
-  };
+const ALERT_CFG: Record<string, { Icon: React.ElementType; color: string; border: string }> = {
+  limit_exceeded: { Icon: AlertTriangle, color: "#FF6B6B", border: "border-l-[#FF6B6B]" },
+  unusual:        { Icon: AlertCircle,  color: "#F59E0B", border: "border-l-[#F59E0B]" },
+  milestone:      { Icon: Star,         color: "#06D6A0", border: "border-l-[#06D6A0]" },
+  mission:        { Icon: Zap,          color: "#00B4D8", border: "border-l-[#00B4D8]" },
+};
 
+function AlertsFeed() {
   return (
     <div>
       <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">Smart Alerts</p>
       <div className="space-y-2">
-        {MOCK_ALERTS.map((alert) => (
-          <div
-            key={alert.id}
-            className={`bg-card rounded-2xl border border-border border-l-4 ${ALERT_BORDER[alert.type]} px-4 py-3 flex items-start gap-3`}
-          >
-            <span className="text-xl mt-0.5 flex-shrink-0">{alert.emoji}</span>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm text-white font-semibold leading-snug">{alert.message}</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">{alert.time}</p>
+        {MOCK_ALERTS.map((alert) => {
+          const cfg = ALERT_CFG[alert.type] ?? { Icon: AlertCircle, color: "#5C6B8A", border: "border-l-border" };
+          return (
+            <div
+              key={alert.id}
+              className={`bg-card rounded-2xl border border-border border-l-4 ${cfg.border} px-4 py-3 flex items-start gap-3`}
+            >
+              <cfg.Icon className="w-4 h-4 mt-0.5 shrink-0" style={{ color: cfg.color }} />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-white font-semibold leading-snug">{alert.message}</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">{alert.time}</p>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -138,7 +141,7 @@ function WeeklyReport() {
                 <p className="text-[10px] text-muted-foreground">Αποτ/σε</p>
               </div>
               <div>
-                <p className="text-base font-extrabold text-[#F59E0B]">{r.missions} ✅</p>
+                <p className="text-base font-extrabold text-[#F59E0B]">{r.missions}</p>
                 <p className="text-[10px] text-muted-foreground">Missions</p>
               </div>
             </div>
@@ -172,7 +175,7 @@ export default function RequestsPage() {
   return (
     <div className="py-4 space-y-5 animate-fade-in">
       <div>
-        <h2 className="text-2xl font-extrabold text-white">Αιτήματα 🔔</h2>
+        <h2 className="text-2xl font-extrabold text-white">Αιτήματα</h2>
         <p className="text-sm text-muted-foreground">Εγκρίσεις & ειδοποιήσεις</p>
       </div>
 

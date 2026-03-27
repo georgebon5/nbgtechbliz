@@ -115,7 +115,7 @@ export default function SettingsPage() {
   return (
     <div className="py-4 flex flex-col gap-7 animate-fade-in">
       <div>
-        <h2 className="text-2xl font-extrabold text-white mb-0.5">Ρυθμίσεις ⚙️</h2>
+        <h2 className="text-2xl font-extrabold text-white mb-0.5">Ρυθμίσεις</h2>
         <p className="text-muted-foreground text-sm">Όρια, ειδοποιήσεις & ασφάλεια</p>
       </div>
 
