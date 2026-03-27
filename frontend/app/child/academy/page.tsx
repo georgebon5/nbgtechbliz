@@ -1,774 +1,723 @@
 "use client";
 
-import React, { useState, useRef } from "react";
-import {
-  Lock, Star, Zap, CheckCircle2, X, ChevronRight, Trophy,
-  PiggyBank, BarChart2, ShoppingCart, Heart, TrendingUp,
-  BookOpen, Target, HelpCircle, Crown, AlertCircle, Lightbulb,
-  RefreshCw,
-} from "lucide-react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, ChevronRight, Zap, Play, Lock } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type MissionType = "story" | "quiz" | "action" | "boss_quiz";
-
-interface Question {
-  type: "choice" | "fill";   // fill uses {blank} in question string
-  question: string;
-  options: string[];          // 4 options; for fill these are the word tiles
-  correct: number;            // index into options
-  hint: string;
+interface FlipCard { id: string; statement: string; answer: "truth"|"myth"; explanation: string; }
+interface QuizQuestion { id: string; question: string; options: string[]; correctIndex: number; }
+interface IslandData {
+  id: string; label: string; level: number;
+  cx: number; cy: number;   // cx: 0-100 (%), cy: px from map top
+  size: number;             // diameter in px
+  blobIdx: number;
+  landmark: string;         // emoji landmark shown on island
+  video: string;
+  flipCards: FlipCard[];
+  quiz: QuizQuestion;
+  xpReward: number;
 }
 
-interface Mission {
-  id: string;
-  title: string;
-  type: MissionType;
-  duration: string;
-  xp: number;
-  coins: number;
-  completed: boolean;
-  lesson: string;             // multi-paragraph, split on \n\n
-  questions: Question[];
-}
+// ─── Island blobs (viewBox 0 0 100 100) ───────────────────────────────────────
 
-interface Island {
-  id: number;
-  name: string;
-  Icon: React.ElementType;
-  color: string;
-  locked: boolean;
-  missions: Mission[];
-  unlockRequirement?: string;
-}
-
-// ─── Data ─────────────────────────────────────────────────────────────────────
-
-const ISLANDS: Island[] = [
-  {
-    id: 1,
-    name: "Αποταμίευση",
-    Icon: PiggyBank,
-    color: "#06D6A0",
-    locked: false,
-    missions: [
-      {
-        id: "1_1",
-        title: "Τι είναι η αποταμίευση;",
-        type: "story",
-        duration: "3 λεπτά",
-        xp: 100, coins: 20,
-        completed: true,
-        lesson: "Η αποταμίευση σημαίνει να κρατάς ένα μέρος των χρημάτων σου για το μέλλον αντί να τα ξοδεύεις όλα τώρα.\n\nΣκέψου το σαν να μαζεύεις νερό σε ένα βαρέλι — κάθε σταγόνα μετράει! Ακόμα και €1 την εβδομάδα, μετά από 1 χρόνο γίνεται €52.\n\nΗ αποταμίευση σε βοηθά να αγοράσεις αυτό που θέλεις και να είσαι έτοιμος για αναπάντεχα έξοδα.",
-        questions: [
-          {
-            type: "choice",
-            question: "Τι σημαίνει αποταμίευση;",
-            options: ["Να ξοδεύεις όλα τα χρήματά σου", "Να κρατάς ένα μέρος για αργότερα", "Να δανείζεις χρήματα σε φίλους", "Να αγοράζεις ό,τι θέλεις"],
-            correct: 1,
-            hint: "Σκέψου: τι κάνεις με τα χρήματα που ΔΕΝ ξοδεύεις τώρα;",
-          },
-          {
-            type: "fill",
-            question: "Αποταμιεύω {blank}, μετά ξοδεύω τα υπόλοιπα.",
-            options: ["πρώτα", "αφού", "αντί να", "ποτέ"],
-            correct: 0,
-            hint: "Η χρυσή αρχή: Save bucket ΠΡΩΤΑ, ξοδεύω ΜΕΤΑ!",
-          },
-          {
-            type: "choice",
-            question: "Αν βάζεις €1 κάθε εβδομάδα, σε 1 χρόνο (52 εβδ.) έχεις;",
-            options: ["€12", "€52", "€100", "€365"],
-            correct: 1,
-            hint: "52 εβδομάδες × €1 = ? Πολλαπλασίασε!",
-          },
-        ],
-      },
-      {
-        id: "1_2",
-        title: "Ο Σόλων και ο κουμπαράς",
-        type: "story",
-        duration: "3 λεπτά",
-        xp: 100, coins: 20,
-        completed: false,
-        lesson: "Ο Σόλων ήταν ένας σοφός Αθηναίος που έλεγε «Γνῶθι σαυτόν» — Γνώρισε τον εαυτό σου.\n\nΣτα οικονομικά αυτό σημαίνει: μάθε τι πραγματικά χρειάζεσαι (ανάγκη) και τι απλά θέλεις (επιθυμία).\n\nΟ Σόλων έβαζε κάθε εβδομάδα λίγα νομίσματα σε ένα κουμπαρά. Σύντομα είχε αρκετά για ένα μεγάλο ταξίδι! Ακόμα και μικρά ποσά κάνουν τη διαφορά αν είσαι συνεπής.",
-        questions: [
-          {
-            type: "choice",
-            question: "Ποια είναι η διαφορά ανάγκης και επιθυμίας;",
-            options: ["Είναι το ίδιο πράγμα", "Η ανάγκη είναι απαραίτητη, η επιθυμία όχι", "Η επιθυμία είναι πιο σημαντική", "Δεν έχει καμία σημασία"],
-            correct: 1,
-            hint: "Χωρίς φαγητό δεν επιβιώνεις — χωρίς gaming console μπορείς. Ποιο είναι ανάγκη;",
-          },
-          {
-            type: "fill",
-            question: "Η τακτική αποταμίευση, ακόμα και {blank} ποσά, κάνει τη διαφορά.",
-            options: ["μικρά", "τεράστια", "ακριβά", "μηδενικά"],
-            correct: 0,
-            hint: "Ο Σόλων έβαζε ΛΙΓΑ νομίσματα — όχι μεγάλα ποσά κάθε φορά!",
-          },
-        ],
-      },
-      {
-        id: "1_3",
-        title: "Quiz: Αποταμίευση",
-        type: "quiz",
-        duration: "5 λεπτά",
-        xp: 150, coins: 30,
-        completed: false,
-        lesson: "Ώρα να δοκιμάσεις τις γνώσεις σου!\n\nΑπάντησε σωστά σε όλες τις ερωτήσεις για να κερδίσεις XP και coins. Θυμήσου: χρειάζεσαι τέλεια βαθμολογία!\n\nΑν απαντήσεις λάθος, η ερώτηση επιστρέφει στο τέλος — δεν τελειώνει μέχρι να τα ξέρεις όλα.",
-        questions: [
-          {
-            type: "choice",
-            question: "Ποια είναι η καλύτερη στρατηγική αποταμίευσης;",
-            options: ["Αποταμιεύω ό,τι περισσεύει στο τέλος", "Αποταμιεύω πρώτα, ξοδεύω τα υπόλοιπα", "Δεν αποταμιεύω ποτέ", "Αποταμιεύω μόνο τα Χριστούγεννα"],
-            correct: 1,
-            hint: "Αν περιμένεις να 'περισσέψουν' χρήματα, συνήθως δεν περισσεύουν!",
-          },
-          {
-            type: "fill",
-            question: "Αν βάλεις €5 κάθε εβδομάδα για 1 χρόνο, θα έχεις {blank}.",
-            options: ["€260", "€50", "€100", "€500"],
-            correct: 0,
-            hint: "52 εβδομάδες × €5 = ? Πολλαπλασίασε!",
-          },
-          {
-            type: "choice",
-            question: "Ποιο από τα παρακάτω είναι παράδειγμα ΑΝΑΓΚΗΣ;",
-            options: ["Gaming console", "Φαγητό", "Επώνυμα ρούχα", "Συναυλία"],
-            correct: 1,
-            hint: "Ανάγκη = δεν μπορείς να ζήσεις χωρίς αυτό!",
-          },
-        ],
-      },
-      {
-        id: "1_4",
-        title: "Πράξη: Βάλε €2 στο Save bucket",
-        type: "action",
-        duration: "2 λεπτά",
-        xp: 75, coins: 25,
-        completed: false,
-        lesson: "Ώρα για πράξη! Πήγαινε στην Αρχική σελίδα και μέταφερε €2 στο Save bucket.\n\nΑυτή είναι η πρώτη σου πραγματική αποταμίευση — ένα μικρό βήμα που γίνεται μεγάλη συνήθεια με τον καιρό.\n\nΑπάντησε στην παρακάτω ερώτηση για να ολοκληρώσεις!",
-        questions: [
-          {
-            type: "choice",
-            question: "Γιατί είναι σημαντικό να βάζεις χρήματα στο Save bucket τακτικά;",
-            options: ["Για να φαίνεται γεμάτο", "Για να χτίζεις συνήθεια αποταμίευσης", "Δεν είναι σημαντικό", "Για να τα ξοδέψεις μετά"],
-            correct: 1,
-            hint: "Η επανάληψη δημιουργεί συνήθεια και συνήθεια δημιουργεί πλούτο!",
-          },
-        ],
-      },
-      {
-        id: "1_5",
-        title: "Boss Quiz: Ξεκλείδωσε το Νησί 2!",
-        type: "boss_quiz",
-        duration: "8 λεπτά",
-        xp: 200, coins: 50,
-        completed: false,
-        lesson: "Το τελικό τεστ! Αν απαντήσεις σωστά σε όλα, ξεκλειδώνεις το Νησί 2 — Προϋπολογισμός!\n\nΈχεις 4 ερωτήσεις — χρειάζεσαι τέλεια βαθμολογία. Χρησιμοποίησε όλες τις γνώσεις που απέκτησες.\n\nΚαλή επιτυχία!",
-        questions: [
-          {
-            type: "choice",
-            question: "Τι είναι το Save bucket;",
-            options: ["Μέρος για online αγορές", "Κουβάς αποταμίευσης για στόχους", "Λογαριασμός για δωρεές", "Λίστα αγορών"],
-            correct: 1,
-            hint: "Το Save bucket = μελλοντικοί στόχοι, όχι άμεσες αγορές!",
-          },
-          {
-            type: "fill",
-            question: "Ξοδεύω λιγότερο από όσα {blank}.",
-            options: ["κερδίζω", "χρωστάω", "δανείζομαι", "χαρίζω"],
-            correct: 0,
-            hint: "Ο χρυσός κανόνας: ποτέ μην ξοδεύεις περισσότερο από ό,τι κερδίζεις!",
-          },
-          {
-            type: "choice",
-            question: "Ποιο από τα παρακάτω είναι παράδειγμα ΕΠΙΘΥΜΙΑΣ;",
-            options: ["Φαγητό", "Νερό", "Gaming console", "Σπίτι"],
-            correct: 2,
-            hint: "Επιθυμία = θέλεις να το έχεις αλλά δεν είναι απαραίτητο για επιβίωση.",
-          },
-          {
-            type: "fill",
-            question: "Ο Σόλων έλεγε «Γνῶθι {blank}».",
-            options: ["σαυτόν", "τον κόσμο", "τα χρήματα", "τους φίλους"],
-            correct: 0,
-            hint: "Μία από τις πιο διάσημες αρχαίες ελληνικές ρήσεις!",
-          },
-        ],
-      },
-    ],
-  },
-  { id: 2, name: "Προϋπολογισμός", Icon: BarChart2,    color: "#818CF8", locked: true, unlockRequirement: "Ολοκλήρωσε το νησί 1", missions: [] },
-  { id: 3, name: "Έξυπνες Αγορές", Icon: ShoppingCart,  color: "#F59E0B", locked: true, unlockRequirement: "Ολοκλήρωσε το νησί 2", missions: [] },
-  { id: 4, name: "Δωρεά & Κοινωνία",Icon: Heart,         color: "#34D399", locked: true, unlockRequirement: "Ολοκλήρωσε το νησί 2", missions: [] },
-  { id: 5, name: "Επένδυση",         Icon: TrendingUp,   color: "#00DEFA", locked: true, unlockRequirement: "Level 5+",              missions: [] },
-  { id: 6, name: "Expert",           Icon: Trophy,       color: "#F59E0B", locked: true, unlockRequirement: "Ολοκλήρωσε νησιά 3–5",  missions: [] },
+const BLOBS = [
+  // 1 village - round
+  { outer:"M 46 14 C 64 8 84 22 84 44 C 84 66 68 80 48 80 C 28 80 12 64 14 42 C 16 20 30 20 46 14 Z",
+    inner:"M 48 22 C 63 18 76 28 76 46 C 76 64 63 72 48 72 C 33 72 22 62 22 46 C 22 30 35 26 48 22 Z" },
+  // 2 palm paradise - wider left
+  { outer:"M 18 38 C 32 14 72 10 86 34 C 100 58 84 82 58 84 C 32 86 6 70 8 52 C 10 34 6 60 18 38 Z",
+    inner:"M 22 44 C 34 22 68 18 80 40 C 92 62 78 76 56 78 C 34 80 12 66 14 52 C 16 38 12 64 22 44 Z" },
+  // 3 volcano - irregular tall
+  { outer:"M 30 22 C 50 8 82 20 88 46 C 94 72 76 88 50 88 C 24 88 4 74 6 48 C 8 22 12 34 30 22 Z",
+    inner:"M 34 30 C 52 18 78 28 82 50 C 86 72 70 82 50 82 C 30 82 12 70 14 52 C 16 34 18 40 34 30 Z" },
+  // 4 palm grove - kidney shape
+  { outer:"M 24 30 C 42 10 76 10 86 34 C 96 58 82 82 56 84 C 30 86 6 68 10 46 C 14 24 8 48 24 30 Z",
+    inner:"M 28 38 C 44 20 72 18 80 40 C 88 62 76 76 54 78 C 32 80 14 66 16 50 C 18 34 14 54 28 38 Z" },
+  // 5 rocky mountains - bumpy top
+  { outer:"M 36 16 C 58 6 88 22 90 50 C 92 78 70 92 46 88 C 22 84 2 68 4 44 C 6 20 16 24 36 16 Z",
+    inner:"M 38 24 C 58 14 84 28 84 52 C 84 76 66 86 46 82 C 26 78 8 64 10 46 C 12 28 20 32 38 24 Z" },
+  // 6 treasure - compact wide
+  { outer:"M 50 10 C 74 4 94 22 94 50 C 94 78 74 92 50 92 C 26 92 6 76 6 50 C 6 24 28 16 50 10 Z",
+    inner:"M 50 18 C 72 12 86 28 86 50 C 86 72 70 84 50 84 C 30 84 14 70 14 50 C 14 30 30 24 50 18 Z" },
 ];
 
-const TYPE_CFG: Record<MissionType, { Icon: React.ElementType; label: string; color: string }> = {
-  story:     { Icon: BookOpen,   label: "Ιστορία",   color: "#818CF8" },
-  quiz:      { Icon: HelpCircle, label: "Quiz",      color: "#F59E0B" },
-  action:    { Icon: Target,     label: "Πράξη",     color: "#06D6A0" },
-  boss_quiz: { Icon: Crown,      label: "Boss Quiz", color: "#F59E0B" },
-};
+// ─── Island data ──────────────────────────────────────────────────────────────
 
-// ─── ProgressDots ─────────────────────────────────────────────────────────────
+const MAP_HEIGHT = 1820;
 
-function ProgressDots({ total, correct }: { total: number; correct: number }) {
+const ISLANDS: IslandData[] = [
+  {
+    id:"apotamieusi", label:"Αποταμίευση", level:1, cx:54, cy:195, size:155, blobIdx:0, landmark:"🏘️",
+    video:"https://www.example.com/v1.mp4",
+    flipCards:[
+      { id:"fc1", statement:"Αποταμιεύω σημαίνει να κρατάω λίγα χρήματα κάθε φορά που παίρνω.", answer:"truth", explanation:"Ακριβώς! Μικρά ποσά τακτικά γίνονται μεγάλο σύνολο με τον καιρό." },
+      { id:"fc2", statement:"Δεν έχει νόημα να αποταμιεύω αν έχω μόνο 2€.", answer:"myth", explanation:"Μύθος! Ακόμα και 2€ την εβδομάδα κάνουν 100€ τον χρόνο!" },
+    ],
+    quiz:{ id:"q1", question:"Αν παίρνεις 10€ και αποταμιεύεις 20%, πόσα αποταμιεύεις;", options:["1€","2€","8€","10€"], correctIndex:1 },
+    xpReward:50,
+  },
+  {
+    id:"katanalosi", label:"Κατανάλωση", level:2, cx:70, cy:500, size:170, blobIdx:1, landmark:"🌴",
+    video:"https://www.example.com/v2.mp4",
+    flipCards:[
+      { id:"fc3", statement:"Κάθε αγορά που κάνω είναι ανάγκη.", answer:"myth", explanation:"Μύθος! Υπάρχουν ανάγκες (φαγητό) και επιθυμίες (παιχνίδια)." },
+    ],
+    quiz:{ id:"q2", question:"Ποιο είναι ανάγκη;", options:["Νέο Xbox","Φαγητό","Ακουστικά gaming","Αυτοκόλλητα"], correctIndex:1 },
+    xpReward:60,
+  },
+  {
+    id:"ependusi", label:"Επένδυση", level:3, cx:27, cy:755, size:188, blobIdx:2, landmark:"🌋",
+    video:"https://www.example.com/v3.mp4",
+    flipCards:[
+      { id:"fc4", statement:"Επένδυση σημαίνει να ρισκάρω να χάσω όλα τα χρήματά μου.", answer:"myth", explanation:"Μύθος! Οι σωστές επενδύσεις διαχειρίζονται τον κίνδυνο." },
+      { id:"fc5", statement:"Ο χρόνος βοηθάει τις επενδύσεις να αυξηθούν.", answer:"truth", explanation:"Ακριβώς! Ο ανατοκισμός κάνει θαύματα με τον χρόνο." },
+    ],
+    quiz:{ id:"q3", question:"Τι κάνει τα χρήματά σου να 'δουλεύουν';", options:["Κάτω απ' το μαξιλάρι","Επένδυση","Να τα ξοδεύεις","Να τα δανείζεις"], correctIndex:1 },
+    xpReward:80,
+  },
+  {
+    id:"proypologismos", label:"Προϋπολογισμός", level:4, cx:60, cy:1040, size:185, blobIdx:3, landmark:"🌴🌴",
+    video:"https://www.example.com/v4.mp4",
+    flipCards:[
+      { id:"fc6", statement:"Προϋπολογισμός σημαίνει να ξέρω πόσα έχω και πόσα ξοδεύω.", answer:"truth", explanation:"Ακριβώς! Ο προϋπολογισμός είναι ο χάρτης των χρημάτων σου." },
+    ],
+    quiz:{ id:"q4", question:"Γιατί φτιάχνω προϋπολογισμό;", options:["Για να ξοδεύω περισσότερα","Για να ξέρω πού πάνε τα χρήματά μου","Για να δείξω στους φίλους μου","Δεν χρειάζεται"], correctIndex:1 },
+    xpReward:90,
+  },
+  {
+    id:"chreos", label:"Χρέος & Δάνεια", level:5, cx:22, cy:1320, size:198, blobIdx:4, landmark:"⛰️",
+    video:"https://www.example.com/v5.mp4",
+    flipCards:[
+      { id:"fc7", statement:"Είναι εντάξει να δανείζομαι για να αγοράσω ό,τι θέλω.", answer:"myth", explanation:"Μύθος! Τα δάνεια πρέπει να γίνονται με σκέψη, γιατί επιστρέφεις περισσότερα." },
+      { id:"fc8", statement:"Το χρέος έχει τόκο που αυξάνει το ποσό που χρωστάω.", answer:"truth", explanation:"Ακριβώς! Ο τόκος κάνει το χρέος να μεγαλώνει αν δεν το πληρώσεις γρήγορα." },
+    ],
+    quiz:{ id:"q5", question:"Τι πρέπει να σκεφτείς πριν δανειστείς χρήματα;", options:["Τίποτα, απλά πάρε τα","Αν μπορώ να τα επιστρέψω","Πόσα θέλει ο φίλος μου","Αν έχω νέα παπούτσια"], correctIndex:1 },
+    xpReward:100,
+  },
+  {
+    id:"thesavros", label:"Θησαυρός", level:6, cx:68, cy:1600, size:210, blobIdx:5, landmark:"🎁",
+    video:"https://www.example.com/v6.mp4",
+    flipCards:[
+      { id:"fc9", statement:"Μικροί στόχοι αποταμίευσης είναι πιο εύκολο να επιτευχθούν.", answer:"truth", explanation:"Ακριβώς! Μικρά βήματα φέρνουν μεγάλους θησαυρούς!" },
+    ],
+    quiz:{ id:"q6", question:"Ποιο είναι το πιο σημαντικό στη διαχείριση χρημάτων;", options:["Να ξοδεύεις όλα αμέσως","Να αποταμιεύεις, επενδύεις και έχεις πλάνο","Να δανείζεσαι συνεχώς","Να κρύβεις τα χρήματα"], correctIndex:1 },
+    xpReward:120,
+  },
+];
+
+// Path control points (viewBox "0 0 100 1820", preserveAspectRatio=none → x=%, y=px)
+const PATH_D =
+  "M 54 195 C 72 300, 80 400, 70 500 " +
+  "C 60 600, 36 680, 27 755 " +
+  "C 18 830, 46 940, 60 1040 " +
+  "C 74 1140, 32 1220, 22 1320 " +
+  "C 12 1420, 52 1510, 68 1600";
+
+// ─── localStorage ─────────────────────────────────────────────────────────────
+
+function useProgress() {
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [unlockedIds, setUnlockedIds] = useState<Set<string>>(new Set([ISLANDS[0].id]));
+  const [totalXP, setTotalXP] = useState(0);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const s = localStorage.getItem("academy_v3");
+      if (s) {
+        const p = JSON.parse(s);
+        setCurrentIdx(p.currentIdx ?? 0);
+        setUnlockedIds(new Set(p.unlockedIds ?? [ISLANDS[0].id]));
+        setTotalXP(p.totalXP ?? 0);
+      }
+    } catch (_) {}
+    setReady(true);
+  }, []);
+
+  const save = useCallback((idx: number, ids: Set<string>, xp: number) => {
+    try {
+      localStorage.setItem("academy_v3", JSON.stringify({ currentIdx: idx, unlockedIds: Array.from(ids), totalXP: xp }));
+    } catch (_) {}
+  }, []);
+
+  const completeIsland = useCallback((islandId: string, xp: number) => {
+    const idx = ISLANDS.findIndex(i => i.id === islandId);
+    if (idx === -1) return;
+    const nextIdx = Math.min(idx + 1, ISLANDS.length - 1);
+    const newIds = new Set(Array.from(unlockedIds).concat(ISLANDS[nextIdx].id));
+    const newXP = totalXP + xp;
+    setCurrentIdx(nextIdx);
+    setUnlockedIds(newIds);
+    setTotalXP(newXP);
+    save(nextIdx, newIds, newXP);
+  }, [unlockedIds, totalXP, save]);
+
+  return { currentIdx, unlockedIds, totalXP, ready, completeIsland };
+}
+
+// ─── Animated sea creature ────────────────────────────────────────────────────
+
+function SeaCreature({
+  emoji, x, y, duration = 6, delay = 0, scale = 1,
+  floatX = 14, floatY = 12,
+}: { emoji: string; x: number; y: number; duration?: number; delay?: number; scale?: number; floatX?: number; floatY?: number }) {
   return (
-    <div className="flex items-center gap-1.5 justify-center py-1">
-      {Array.from({ length: total }).map((_, i) => (
+    <motion.div
+      className="absolute pointer-events-none select-none"
+      style={{ left: `${x}%`, top: y, fontSize: 28 * scale, zIndex: 2 }}
+      animate={{ y: [0, -floatY, 0], x: [0, floatX, 0] }}
+      transition={{ duration, repeat: Infinity, ease: "easeInOut", delay }}
+    >
+      {emoji}
+    </motion.div>
+  );
+}
+
+// ─── Drifting cloud ───────────────────────────────────────────────────────────
+
+function Cloud({ y, delay = 0, size = 1 }: { y: number; delay?: number; size?: number }) {
+  return (
+    <motion.div
+      className="absolute pointer-events-none select-none z-10"
+      style={{ top: y, fontSize: 36 * size }}
+      initial={{ left: "-15%" }}
+      animate={{ left: "110%" }}
+      transition={{ duration: 28 + delay * 4, repeat: Infinity, ease: "linear", delay }}
+    >
+      ☁️
+    </motion.div>
+  );
+}
+
+// ─── Shark fin ────────────────────────────────────────────────────────────────
+
+function SharkFin({ x, y, delay = 0 }: { x: number; y: number; delay?: number }) {
+  return (
+    <motion.div
+      className="absolute pointer-events-none select-none z-2"
+      style={{ left: `${x}%`, top: y, fontSize: 22 }}
+      animate={{ x: [0, 40, 0], opacity: [0.7, 1, 0.7] }}
+      transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay }}
+    >
+      🦈
+    </motion.div>
+  );
+}
+
+// ─── Sailboat drifting ────────────────────────────────────────────────────────
+
+function DriftingBoat({ y, delay = 0 }: { y: number; delay?: number }) {
+  return (
+    <motion.div
+      className="absolute pointer-events-none select-none z-5 text-3xl"
+      style={{ top: y }}
+      initial={{ left: "105%" }}
+      animate={{ left: "-10%" }}
+      transition={{ duration: 35 + delay * 5, repeat: Infinity, ease: "linear", delay }}
+    >
+      ⛵
+    </motion.div>
+  );
+}
+
+// ─── Island node ──────────────────────────────────────────────────────────────
+
+function IslandNode({
+  island, unlocked, isCurrent, onClick,
+}: {
+  island: IslandData; unlocked: boolean; isCurrent: boolean; onClick: () => void;
+}) {
+  const blob = BLOBS[island.blobIdx];
+  const s = island.size;
+
+  return (
+    <div
+      className="absolute"
+      style={{ left: `${island.cx}%`, top: island.cy, transform: "translate(-50%, -50%)", width: s + 40, zIndex: 5 }}
+    >
+      {/* Pirate ship above current island */}
+      <AnimatePresence>
+        {isCurrent && (
+          <motion.div
+            key="ship"
+            className="absolute select-none"
+            style={{ left: "50%", top: -58, transform: "translateX(-50%)", fontSize: 36, zIndex: 20 }}
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1, y: [0, -8, 0] }}
+            exit={{ opacity: 0 }}
+            transition={{ y: { duration: 2.5, repeat: Infinity, ease: "easeInOut" }, opacity: { duration: 0.4 }, scale: { duration: 0.4 } }}
+          >
+            🏴‍☠️
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <motion.button
+        type="button"
+        disabled={!unlocked}
+        onClick={onClick}
+        className="relative mx-auto block"
+        style={{ width: s, height: s }}
+        animate={isCurrent ? { y: [0, -6, 0] } : {}}
+        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+        whileTap={unlocked ? { scale: 0.93 } : {}}
+      >
+        {/* Drop shadow layer */}
+        <svg viewBox="0 0 100 100" width={s} height={s} className="absolute inset-0"
+          style={{ filter: "drop-shadow(0 12px 28px rgba(0,0,0,0.38))" }}>
+          {/* Outer wet sand */}
+          <path d={blob.outer} fill="#C8922A" />
+          {/* Inner dry sand */}
+          <path d={blob.inner} fill="#F5D87B" />
+          {/* Sand highlight */}
+          <defs>
+            <radialGradient id={`sh${island.level}`} cx="38%" cy="32%" r="52%">
+              <stop offset="0%" stopColor="white" stopOpacity={0.55} />
+              <stop offset="100%" stopColor="white" stopOpacity={0} />
+            </radialGradient>
+          </defs>
+          <path d={blob.inner} fill={`url(#sh${island.level})`} />
+          {/* Vegetation dots */}
+          {island.level <= 2 && <>
+            <circle cx={42} cy={38} r={8} fill="#3AAD70" opacity={0.9} />
+            <circle cx={56} cy={48} r={6} fill="#2D8C5A" opacity={0.85} />
+            <circle cx={40} cy={55} r={5} fill="#3AAD70" opacity={0.8} />
+          </>}
+          {island.level === 3 && <>
+            <ellipse cx={50} cy={30} rx={8} ry={12} fill="#888" opacity={0.7} />
+            <ellipse cx={50} cy={28} rx={5} ry={7} fill="#666" opacity={0.8} />
+            <circle cx={38} cy={58} r={7} fill="#3AAD70" opacity={0.9} />
+            <circle cx={62} cy={60} r={6} fill="#2D8C5A" opacity={0.8} />
+          </>}
+          {island.level >= 4 && <>
+            <circle cx={38} cy={36} r={8} fill="#3AAD70" opacity={0.9} />
+            <circle cx={54} cy={32} r={7} fill="#2D8C5A" opacity={0.85} />
+            <circle cx={62} cy={52} r={8} fill="#3AAD70" opacity={0.9} />
+            <circle cx={36} cy={56} r={6} fill="#2D8C5A" opacity={0.8} />
+            <circle cx={52} cy={60} r={5} fill="#3AAD70" opacity={0.75} />
+          </>}
+        </svg>
+
+        {/* Landmark emoji */}
+        <div className="absolute inset-0 flex items-center justify-center"
+          style={{ fontSize: s * 0.22, marginTop: -s * 0.05, zIndex: 3 }}>
+          {island.landmark}
+        </div>
+
+        {/* Level badge */}
         <div
-          key={i}
-          className={`h-2 rounded-full transition-all duration-500 ${
-            i < correct ? "w-6 bg-emerald-400" : "w-2 bg-white/20"
-          }`}
+          className="absolute top-0.5 right-0.5 flex items-center justify-center font-black rounded-full shadow-lg"
+          style={{
+            width: s * 0.2, height: s * 0.2, fontSize: s * 0.1,
+            background: "#002E39", color: "white",
+            border: "2px solid rgba(255,255,255,0.35)", zIndex: 10,
+          }}
+        >
+          {island.level}
+        </div>
+
+        {/* Lock overlay */}
+        {!unlocked && (
+          <div className="absolute inset-0 flex items-center justify-center" style={{ zIndex: 15 }}>
+            <div className="absolute inset-0 rounded-full" style={{ background: "rgba(0,0,0,0.5)" }} />
+            <Lock style={{ width: s * 0.25, height: s * 0.25, color: "white", position: "relative", zIndex: 16 }} />
+          </div>
+        )}
+      </motion.button>
+
+      {/* Label */}
+      <div className="text-center mt-1.5 mx-auto"
+        style={{
+          maxWidth: s + 24,
+          background: unlocked ? "rgba(0,20,35,0.82)" : "rgba(0,0,0,0.45)",
+          color: "white", backdropFilter: "blur(6px)",
+          borderRadius: 99, padding: "3px 10px",
+          fontSize: Math.max(10, s * 0.073), fontWeight: 800,
+        }}>
+        {island.label}
+      </div>
+    </div>
+  );
+}
+
+// ─── Full ocean map ───────────────────────────────────────────────────────────
+
+function OceanMap({
+  currentIdx, unlockedIds, onIslandPress,
+}: {
+  currentIdx: number;
+  unlockedIds: Set<string>;
+  onIslandPress: (island: IslandData) => void;
+}) {
+  return (
+    <div
+      className="relative overflow-hidden"
+      style={{
+        height: MAP_HEIGHT,
+        // Cartoon ocean blue - same as reference image
+        background: "#5BB8D4",
+        // Repeating wave pattern
+        backgroundImage: `
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='30'%3E%3Cpath d='M0 15 Q20 8 40 15 Q60 22 80 15' fill='none' stroke='rgba(255,255,255,0.28)' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"),
+          linear-gradient(to bottom, %235BB8D4 0%25, %234AAEC8 40%25, %23399BB8 70%25, %23287FA0 100%25)
+        `,
+        backgroundSize: "80px 30px, 100% 100%",
+        backgroundRepeat: "repeat, no-repeat",
+      }}
+    >
+      {/* Horizon glow at top */}
+      <div className="absolute inset-x-0 top-0 h-24 pointer-events-none"
+        style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0.18), transparent)" }} />
+
+      {/* Clouds */}
+      <Cloud y={60}  delay={0}   size={1.1} />
+      <Cloud y={110} delay={7}   size={0.8} />
+      <Cloud y={40}  delay={14}  size={1.3} />
+      <Cloud y={250} delay={3}   size={0.9} />
+      <Cloud y={600} delay={10}  size={1.0} />
+      <Cloud y={950} delay={5}   size={1.2} />
+      <Cloud y={1300} delay={18} size={0.85} />
+
+      {/* SVG dashed connecting path */}
+      <svg
+        className="absolute inset-0 pointer-events-none"
+        width="100%" height={MAP_HEIGHT}
+        viewBox={`0 0 100 ${MAP_HEIGHT}`}
+        preserveAspectRatio="none"
+        style={{ zIndex: 3 }}
+      >
+        {/* Path shadow */}
+        <path d={PATH_D} fill="none" stroke="rgba(0,60,90,0.25)" strokeWidth="2.5"
+          strokeDasharray="5 6" strokeLinecap="round" />
+        {/* Path white dashes */}
+        <path d={PATH_D} fill="none" stroke="white" strokeWidth="2"
+          strokeDasharray="5 6" strokeLinecap="round" opacity={0.85} />
+      </svg>
+
+      {/* Sea creatures */}
+      <SeaCreature emoji="🐋" x={72}  y={155}  duration={8}  delay={0}   scale={1.4} floatX={8}  floatY={10} />
+      <SeaCreature emoji="🐙" x={14}  y={620}  duration={7}  delay={1.5} scale={1.5} floatX={16} floatY={14} />
+      <SeaCreature emoji="🐟" x={80}  y={400}  duration={4}  delay={0.5} scale={0.9} />
+      <SeaCreature emoji="🐠" x={8}   y={450}  duration={5}  delay={2}   scale={0.85} />
+      <SeaCreature emoji="🐟" x={85}  y={880}  duration={4.5} delay={1}  scale={0.9} />
+      <SeaCreature emoji="🐡" x={6}   y={1100} duration={6}  delay={0.8} scale={1.0} />
+      <SeaCreature emoji="🐟" x={78}  y={1200} duration={3.8} delay={3}  scale={0.85} />
+      <SeaCreature emoji="🐠" x={12}  y={1500} duration={5.5} delay={1.2} scale={0.9} />
+      <SeaCreature emoji="🦑" x={82}  y={1650} duration={7}  delay={2}   scale={1.2} floatX={12} floatY={16} />
+      <SeaCreature emoji="🐚" x={42}  y={680}  duration={5}  delay={3.5} scale={0.8} floatX={6} floatY={8} />
+
+      {/* Shark fins */}
+      <SharkFin x={6}  y={290}  delay={0} />
+      <SharkFin x={78} y={700}  delay={3} />
+      <SharkFin x={15} y={1080} delay={1.5} />
+      <SharkFin x={72} y={1420} delay={4} />
+
+      {/* Drifting sailboats */}
+      <DriftingBoat y={380}  delay={0} />
+      <DriftingBoat y={1000} delay={12} />
+      <DriftingBoat y={1550} delay={6} />
+
+      {/* Deep water label */}
+      <div className="absolute inset-x-0 bottom-3 flex flex-col items-center gap-1 pointer-events-none"
+        style={{ color: "rgba(255,255,255,0.45)", zIndex: 4 }}>
+        <span className="text-2xl">🌊</span>
+        <span className="text-[10px] font-extrabold tracking-widest uppercase">Βαθιά Θάλασσα</span>
+      </div>
+
+      {/* Islands */}
+      {ISLANDS.map((island, idx) => (
+        <IslandNode
+          key={island.id}
+          island={island}
+          unlocked={unlockedIds.has(island.id)}
+          isCurrent={idx === currentIdx}
+          onClick={() => unlockedIds.has(island.id) && onIslandPress(island)}
         />
       ))}
     </div>
   );
 }
 
-// ─── MissionModal ─────────────────────────────────────────────────────────────
+// ─── Flip Card ────────────────────────────────────────────────────────────────
 
-function MissionModal({
-  mission,
-  onClose,
-  onComplete,
-}: {
-  mission: Mission;
-  onClose: () => void;
-  onComplete: (m: Mission, perfect: boolean) => void;
-}) {
-  type Phase = "lesson" | "quiz" | "result_perfect" | "result_retry";
-  const [phase, setPhase] = useState<Phase>("lesson");
-  const [queue, setQueue] = useState<Question[]>(() => [...mission.questions]);
-  const [correctCount, setCorrectCount] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+function FlipCardView({ card, onResult }: { card: FlipCard; onResult: (correct: boolean) => void }) {
+  const [flipped, setFlipped] = useState(false);
+  const [chosen, setChosen] = useState<"truth"|"myth"|null>(null);
 
-  // useRef so handleNext closure always reads fresh value
-  const hasMistakesRef = useRef(false);
-  const [hasMistakesUI, setHasMistakesUI] = useState(false);
-
-  const totalQ = mission.questions.length;
-  const currentQ = queue[0] ?? null;
-  const isCorrect = submitted && currentQ !== null && selected === currentQ.correct;
-  const cfg = TYPE_CFG[mission.type];
-
-  // ── Handlers ──────────────────────────────────────────────────────────────
-
-  function handleSubmit() {
-    if (selected === null || !currentQ) return;
-    setSubmitted(true);
-    if (selected !== currentQ.correct) {
-      hasMistakesRef.current = true;
-      setHasMistakesUI(true);
-    }
+  function pick(choice: "truth"|"myth") {
+    if (flipped) return;
+    setChosen(choice);
+    setFlipped(true);
+    setTimeout(() => onResult(choice === card.answer), 1400);
   }
 
-  function handleNext() {
-    if (!currentQ || selected === null) return;
-
-    if (selected === currentQ.correct) {
-      const newQueue = queue.slice(1);
-      const newCorrect = correctCount + 1;
-      setCorrectCount(newCorrect);
-
-      if (newQueue.length === 0) {
-        const perfect = !hasMistakesRef.current;
-        onComplete(mission, perfect);
-        setPhase(perfect ? "result_perfect" : "result_retry");
-      } else {
-        setQueue(newQueue);
-        setSelected(null);
-        setSubmitted(false);
-      }
-    } else {
-      // Wrong: push to end of queue
-      setQueue([...queue.slice(1), currentQ]);
-      setSelected(null);
-      setSubmitted(false);
-    }
-  }
-
-  function retryFromStart() {
-    hasMistakesRef.current = false;
-    setHasMistakesUI(false);
-    setQueue([...mission.questions]);
-    setCorrectCount(0);
-    setSelected(null);
-    setSubmitted(false);
-    setPhase("lesson");
-  }
-
-  // ── Fill question helpers ──────────────────────────────────────────────────
-
-  function renderFill(q: Question) {
-    const parts = q.question.split("{blank}");
-    const selectedWord = selected !== null ? q.options[selected] : null;
-
-    let blankCls = "border-border text-foreground/30";
-    if (selectedWord && !submitted)  blankCls = "border-[#00DEFA] bg-[#00DEFA]/10 text-[#00DEFA]";
-    if (submitted && isCorrect)       blankCls = "border-emerald-400 bg-emerald-500/15 text-emerald-400";
-    if (submitted && !isCorrect)      blankCls = "border-red-400 bg-red-500/15 text-red-400";
-
-    return (
-      <div className="flex flex-col gap-4">
-        <div className="bg-card rounded-2xl p-6 border border-border text-center">
-          <p className="text-foreground font-bold text-base leading-relaxed">
-            {parts[0]}
-            <span className={`inline-block mx-1 px-3 py-0.5 rounded-lg border-b-2 min-w-[80px] text-center transition-all ${blankCls}`}>
-              {selectedWord ?? "______"}
-            </span>
-            {parts[1]}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          {q.options.map((word, idx) => {
-            let cls = "border-border bg-card/60 text-foreground";
-            if (!submitted && selected === idx) cls = "border-[#00DEFA] bg-[#00DEFA]/20 text-foreground";
-            if (submitted && idx === q.correct)  cls = "border-emerald-500 bg-emerald-500/20 text-emerald-400";
-            if (submitted && selected === idx && idx !== q.correct) cls = "border-red-400 bg-red-500/20 text-red-400";
-            return (
-              <button key={idx} type="button" disabled={submitted}
-                onClick={() => !submitted && setSelected(idx)}
-                className={`py-3.5 px-3 rounded-xl border font-bold text-sm transition-all ${cls}`}>
-                {word}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
-
-  function renderChoice(q: Question) {
-    return (
-      <div className="flex flex-col gap-2.5">
-        {q.options.map((opt, idx) => {
-          let cls = "border-border bg-card text-foreground hover:border-primary/60";
-          if (!submitted && selected === idx) cls = "border-primary bg-primary/10 text-foreground";
-          if (submitted && idx === q.correct)  cls = "border-emerald-500 bg-emerald-500/20 text-emerald-400";
-          if (submitted && selected === idx && idx !== q.correct) cls = "border-red-400 bg-red-500/20 text-red-400";
-          return (
-            <button key={idx} type="button" disabled={submitted}
-              onClick={() => !submitted && setSelected(idx)}
-              className={`w-full rounded-xl px-4 py-3.5 text-sm font-semibold text-left border transition-all ${cls}`}>
-              <span className="mr-2 font-black text-xs text-muted-foreground">
-                {String.fromCharCode(65 + idx)}.
-              </span>
-              {opt}
-            </button>
-          );
-        })}
-      </div>
-    );
-  }
-
-  function renderFeedback(q: Question) {
-    if (!submitted) return null;
-    if (isCorrect) {
-      return (
-        <div className="bg-emerald-500/10 border border-emerald-500/40 rounded-2xl p-4 flex items-center gap-3">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <div>
-            <p className="text-sm font-extrabold text-emerald-400">Σωστά! Μπράβο!</p>
-            <p className="text-xs text-emerald-400/60 mt-0.5">
-              {queue.length <= 1 ? "Τελευταία ερώτηση!" : `${queue.length - 1} ακόμα`}
-            </p>
-          </div>
-        </div>
-      );
-    }
-    return (
-      <div className="bg-red-500/10 border border-red-500/40 rounded-2xl p-4 flex flex-col gap-2.5">
-        <div className="flex items-center gap-2">
-          <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
-          <p className="text-sm font-extrabold text-red-400">Λάθος! Δοκίμασε ξανά.</p>
-        </div>
-        {q.hint && (
-          <div className="flex items-start gap-2">
-            <Lightbulb className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
-            <p className="text-xs text-[#F59E0B]/90 leading-relaxed">{q.hint}</p>
-          </div>
-        )}
-        <p className="text-[10px] text-muted-foreground">Η ερώτηση επιστρέφει στο τέλος της ουράς.</p>
-      </div>
-    );
-  }
-
-  // ── Render ─────────────────────────────────────────────────────────────────
+  const correct = chosen === card.answer;
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-background animate-fade-in">
-      {/* Header */}
-      <div className="flex items-center justify-between px-5 pt-6 pb-4 border-b border-border shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-            style={{ background: `${cfg.color}22`, border: `1px solid ${cfg.color}44` }}>
-            <cfg.Icon className="w-4 h-4" style={{ color: cfg.color }} />
+    <div className="flex flex-col items-center gap-5">
+      <p className="text-xs font-bold uppercase tracking-widest text-[#5A7A7A]">Αλήθεια ή Μύθος;</p>
+      <div className="w-full" style={{ perspective: 1100 }}>
+        <motion.div className="relative w-full rounded-2xl shadow-lg"
+          style={{ transformStyle:"preserve-3d", WebkitTransformStyle:"preserve-3d", minHeight:155 }}
+          animate={{ rotateY: flipped ? 180 : 0 }}
+          transition={{ duration:0.65, ease:"easeInOut" }}>
+          <div className="absolute inset-0 rounded-2xl flex items-center justify-center p-6"
+            style={{ backfaceVisibility:"hidden", WebkitBackfaceVisibility:"hidden", background:"linear-gradient(135deg,#003841,#006D77)" }}>
+            <p className="text-white font-bold text-center text-base leading-snug">{card.statement}</p>
           </div>
-          <div className="min-w-0">
-            <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">{cfg.label}</p>
-            <p className="text-sm font-extrabold text-foreground truncate">{mission.title}</p>
+          <div className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center p-6 gap-3"
+            style={{ backfaceVisibility:"hidden", WebkitBackfaceVisibility:"hidden", transform:"rotateY(180deg)",
+              background: correct ? "linear-gradient(135deg,#065f46,#06D6A0)" : "linear-gradient(135deg,#7f1d1d,#FF6B6B)" }}>
+            <span className="text-4xl">{correct ? "✅" : "❌"}</span>
+            <p className="text-white font-bold text-sm text-center leading-snug">{card.explanation}</p>
           </div>
-        </div>
-        <button type="button" aria-label="Κλείσιμο" onClick={onClose}
-          className="text-muted-foreground hover:text-foreground transition-colors ml-3 shrink-0">
-          <X className="w-5 h-5" />
-        </button>
+        </motion.div>
       </div>
-
-      {/* ── LESSON PHASE ─────────────────────────────────────────────────── */}
-      {phase === "lesson" && (
-        <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-5">
-          <div className="flex justify-center">
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
-              style={{ background: `${cfg.color}22`, border: `1px solid ${cfg.color}44` }}>
-              <cfg.Icon className="w-8 h-8" style={{ color: cfg.color }} />
-            </div>
-          </div>
-
-          <div className="bg-card rounded-2xl p-5 border border-border">
-            {mission.lesson.split("\n\n").map((para, i) => (
-              <p key={i} className={`text-foreground/80 leading-relaxed text-sm ${i > 0 ? "mt-3 pt-3 border-t border-border" : ""}`}>
-                {para}
-              </p>
-            ))}
-          </div>
-
-          {/* Reward preview */}
-          <div className="rounded-2xl p-4 border" style={{ background: "rgba(245,200,66,0.04)", borderColor: "rgba(245,200,66,0.2)" }}>
-            <div className="flex items-center gap-1.5 mb-3">
-              <Trophy className="w-3.5 h-3.5 text-[#F59E0B]" />
-              <p className="text-[10px] text-[#F59E0B]/70 font-bold uppercase tracking-wider">
-                Βραβεία — μόνο με τέλεια βαθμολογία
-              </p>
-            </div>
-            <div className="flex gap-3">
-              <div className="flex items-center gap-2 bg-[#818CF8]/10 rounded-xl px-3 py-2">
-                <Zap className="w-4 h-4 text-[#818CF8]" />
-                <span className="text-sm font-extrabold text-foreground">+{mission.xp} XP</span>
-              </div>
-              <div className="flex items-center gap-2 bg-[#F59E0B]/10 rounded-xl px-3 py-2">
-                <Star className="w-4 h-4 text-[#F59E0B] fill-current" />
-                <span className="text-sm font-extrabold text-foreground">+{mission.coins} coins</span>
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground mt-2">{totalQ} ερωτήσεις · Χωρίς λάθη!</p>
-          </div>
-
-          <button type="button" onClick={() => setPhase("quiz")}
-            className="w-full bg-primary text-primary-foreground font-extrabold py-4 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-all">
-            Ξεκίνα το Quiz <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
-      {/* ── QUIZ PHASE ───────────────────────────────────────────────────── */}
-      {phase === "quiz" && currentQ && (
-        <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-4">
-          {/* Progress */}
-          <div>
-            <ProgressDots total={totalQ} correct={correctCount} />
-            <p className="text-center text-[10px] text-muted-foreground mt-1">
-              {correctCount}/{totalQ} ολοκληρωμένες
-              {hasMistakesUI && <span className="text-[#F59E0B] ml-2">· Πρόσεχε, κερδίζεις rewards μόνο χωρίς λάθη!</span>}
-            </p>
-          </div>
-
-          {/* Question label */}
-          <div className="bg-card rounded-2xl p-4 border border-border">
-            <p className="text-[10px] text-[#F59E0B] font-bold uppercase tracking-wider mb-2">
-              {currentQ.type === "fill" ? "Συμπλήρωσε το κενό" : "Επίλεξε τη σωστή απάντηση"}
-            </p>
-            {currentQ.type === "choice" && (
-              <p className="text-foreground font-bold text-base leading-snug">{currentQ.question}</p>
-            )}
-          </div>
-
-          {/* Answer area */}
-          {currentQ.type === "choice" ? renderChoice(currentQ) : renderFill(currentQ)}
-
-          {/* Feedback */}
-          {renderFeedback(currentQ)}
-
-          {/* Action button */}
-          {!submitted ? (
-            <button type="button" disabled={selected === null} onClick={handleSubmit}
-              className="w-full py-4 rounded-xl font-extrabold text-sm bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-              Υποβολή
-            </button>
-          ) : (
-            <button type="button" onClick={handleNext}
-              className={`w-full py-4 rounded-xl font-extrabold text-sm transition-all ${
-                isCorrect
-                  ? "bg-emerald-500 text-white hover:bg-emerald-600"
-                  : "bg-[#F59E0B] text-[#003841] hover:bg-[#d97706]"
-              }`}>
-              {isCorrect
-                ? (queue.length <= 1 ? "Ολοκλήρωση!" : "Επόμενο →")
-                : "Κατάλαβα, συνέχεια →"
-              }
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* ── PERFECT RESULT ───────────────────────────────────────────────── */}
-      {phase === "result_perfect" && (
-        <div className="flex-1 flex flex-col items-center justify-center px-5 py-10 gap-6">
-          <div className="w-24 h-24 rounded-full flex items-center justify-center animate-bounce"
-            style={{ background: "rgba(245,200,66,0.2)", border: "2px solid rgba(245,200,66,0.5)" }}>
-            <Trophy className="w-12 h-12 text-[#F59E0B]" />
-          </div>
-          <div className="text-center">
-            <p className="text-3xl font-black text-foreground">Τέλεια!</p>
-            <p className="text-muted-foreground mt-1 text-sm">Απάντησες όλα σωστά από την πρώτη φορά!</p>
-          </div>
-          <div className="flex gap-4">
-            <div className="flex flex-col items-center gap-2 bg-[#818CF8]/10 rounded-2xl px-6 py-4 border border-[#818CF8]/30">
-              <Zap className="w-6 h-6 text-[#818CF8]" />
-              <span className="text-2xl font-extrabold text-foreground">+{mission.xp}</span>
-              <span className="text-xs text-muted-foreground">XP</span>
-            </div>
-            <div className="flex flex-col items-center gap-2 bg-[#F59E0B]/10 rounded-2xl px-6 py-4 border border-[#F59E0B]/30">
-              <Star className="w-6 h-6 text-[#F59E0B] fill-current" />
-              <span className="text-2xl font-extrabold text-foreground">+{mission.coins}</span>
-              <span className="text-xs text-muted-foreground">Coins</span>
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground text-center">
-            Τα coins σου μπορείς να τα εξαργυρώσεις για κουπόνια στη σελίδα Rewards!
-          </p>
-          <button type="button" onClick={onClose}
-            className="w-full max-w-xs py-4 rounded-xl font-extrabold text-sm"
-            style={{ background: "linear-gradient(135deg, #F5C842, #d97706)", color: "#003841" }}>
-            Συνέχεια
-          </button>
-        </div>
-      )}
-
-      {/* ── RETRY RESULT ─────────────────────────────────────────────────── */}
-      {phase === "result_retry" && (
-        <div className="flex-1 flex flex-col items-center justify-center px-5 py-10 gap-6">
-          <div className="w-24 h-24 rounded-full bg-muted border-2 border-border flex items-center justify-center">
-            <RefreshCw className="w-12 h-12 text-[#5C6B8A]" />
-          </div>
-          <div className="text-center">
-            <p className="text-2xl font-black text-foreground">Καλή προσπάθεια!</p>
-            <p className="text-muted-foreground mt-2 text-sm max-w-[260px] mx-auto">
-              Ολοκλήρωσες το μάθημα, αλλά έκανες κάποια λάθη. Χρειάζεσαι τέλεια βαθμολογία για XP & coins.
-            </p>
-          </div>
-          {/* Locked rewards */}
-          <div className="flex gap-4 opacity-35">
-            <div className="flex flex-col items-center gap-2 bg-card rounded-2xl px-6 py-4 border border-border">
-              <Lock className="w-6 h-6 text-muted-foreground" />
-              <span className="text-2xl font-extrabold text-foreground">+{mission.xp}</span>
-              <span className="text-xs text-muted-foreground">XP</span>
-            </div>
-            <div className="flex flex-col items-center gap-2 bg-card rounded-2xl px-6 py-4 border border-border">
-              <Lock className="w-6 h-6 text-muted-foreground" />
-              <span className="text-2xl font-extrabold text-foreground">+{mission.coins}</span>
-              <span className="text-xs text-muted-foreground">Coins</span>
-            </div>
-          </div>
-          <div className="flex flex-col gap-3 w-full max-w-xs">
-            <button type="button" onClick={retryFromStart}
-              className="w-full py-4 rounded-xl bg-primary text-primary-foreground font-extrabold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-all">
-              <RefreshCw className="w-4 h-4" /> Δοκίμασε ξανά
-            </button>
-            <button type="button" onClick={onClose}
-              className="w-full py-3 rounded-xl border border-border text-muted-foreground font-bold text-sm hover:text-foreground transition-colors">
-              Κλείσιμο
-            </button>
-          </div>
+      {!flipped && (
+        <div className="flex gap-3 w-full">
+          <button type="button" onClick={() => pick("truth")}
+            className="flex-1 py-3.5 rounded-2xl font-extrabold text-sm active:scale-95 transition-transform"
+            style={{ background:"#06D6A0", color:"#002E39" }}>✅ Αλήθεια</button>
+          <button type="button" onClick={() => pick("myth")}
+            className="flex-1 py-3.5 rounded-2xl font-extrabold text-sm active:scale-95 transition-transform"
+            style={{ background:"#FF6B6B", color:"white" }}>❌ Μύθος</button>
         </div>
       )}
     </div>
   );
 }
 
-// ─── MissionRow ───────────────────────────────────────────────────────────────
+// ─── Quiz ─────────────────────────────────────────────────────────────────────
 
-function MissionRow({ mission, onClick }: { mission: Mission; onClick: () => void }) {
-  const cfg = TYPE_CFG[mission.type];
-  return (
-    <button type="button" onClick={onClick}
-      className="w-full flex items-center gap-3 bg-card/60 rounded-xl px-4 py-3 border border-border text-left hover:bg-card transition-colors">
-      <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-        mission.completed ? "bg-emerald-500/20" : "bg-muted"
-      }`}>
-        {mission.completed
-          ? <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-          : <cfg.Icon className="w-5 h-5" style={{ color: cfg.color }} />
-        }
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className={`text-sm font-bold truncate ${mission.completed ? "text-muted-foreground line-through" : "text-foreground"}`}>
-          {mission.title}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {mission.duration} · +{mission.xp} XP · +{mission.coins} coins · {mission.questions.length} ερωτήσεις
-        </p>
-      </div>
-      <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
-    </button>
-  );
-}
+function QuizView({ question, onResult }: { question: QuizQuestion; onResult: (correct: boolean) => void }) {
+  const [selected, setSelected] = useState<number|null>(null);
+  const answered = selected !== null;
 
-// ─── Main Page ────────────────────────────────────────────────────────────────
-
-export default function AcademyPage() {
-  const [islands, setIslands] = useState(ISLANDS);
-  const [selectedIsland, setSelectedIsland] = useState<Island | null>(null);
-  const [activeMission, setActiveMission] = useState<Mission | null>(null);
-
-  const island1 = islands[0];
-  const completedCount = island1.missions.filter((m) => m.completed).length;
-  const totalCount = island1.missions.length;
-  const progressPct = Math.round((completedCount / totalCount) * 100);
-
-  function handleComplete(mission: Mission, perfect: boolean) {
-    setActiveMission(null);
-    // Mark completed regardless of score
-    const updater = (m: Mission) => m.id === mission.id ? { ...m, completed: true } : m;
-    setIslands((prev) => prev.map((isl) => ({ ...isl, missions: isl.missions.map(updater) })));
-    setSelectedIsland((prev) => prev ? { ...prev, missions: prev.missions.map(updater) } : null);
-    // If perfect, we could update coin balance here — using mock for now
-    void perfect; // perfect flag used inside MissionModal for result screen
+  function handleSelect(idx: number) {
+    if (answered) return;
+    setSelected(idx);
+    setTimeout(() => onResult(idx === question.correctIndex), 900);
   }
 
   return (
-    <div className="py-4 flex flex-col gap-5 animate-fade-up">
-      <div>
-        <h2 className="text-2xl font-black text-foreground mb-0.5">Academy</h2>
-        <p className="text-sm font-semibold" style={{ color: "#5A7A7A" }}>Financial Journey Map</p>
-      </div>
-
-      {/* Video placeholder */}
-      <div className="video-slot">
-        <div className="video-play">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
-        </div>
-        <p className="relative z-10 text-sm font-bold text-foreground/70 text-center px-4">Βίντεο: Εισαγωγή στην Αποταμίευση</p>
-        <p className="relative z-10 text-xs font-semibold" style={{ color: "#00DEFA" }}>2 λεπτά · +100 XP</p>
-      </div>
-
-      {/* Island 1 progress */}
-      <div className="rounded-2xl p-4 flex items-center gap-4"
-        style={{ background: "var(--card)", border: "1px solid rgba(245,200,66,0.35)", boxShadow: "0 4px 20px rgba(245,200,66,0.1)" }}>
-        <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: "linear-gradient(135deg, #002E39 0%, #005F6B 100%)", border: "1px solid rgba(0,180,216,0.2)" }}>
-          <Trophy className="w-6 h-6" style={{ color: "#F5C842" }} />
-        </div>
-        <div className="flex-1">
-          <div className="flex justify-between mb-2">
-            <span className="text-sm font-bold text-foreground">Πρόοδος Νησιού 1</span>
-            <span className="text-sm font-black" style={{ color: "#F5C842" }}>{completedCount}/{totalCount}</span>
-          </div>
-          <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.06)" }}>
-            <div className="h-full rounded-full transition-all duration-700"
-              style={{ width: `${progressPct}%`, background: "linear-gradient(90deg, #F5C842, #10B981)" }} />
-          </div>
-        </div>
-      </div>
-
-      {/* Island map */}
-      <div className="flex flex-col gap-3">
-        {islands.map((island) => (
-          <button key={island.id} type="button"
-            onClick={() => !island.locked && setSelectedIsland(island)}
-            disabled={island.locked}
-            className="press w-full rounded-2xl p-4 text-left transition-all duration-200"
-            style={island.locked
-              ? { background: "rgba(0,46,57,0.05)", border: "1px solid rgba(0,46,57,0.1)", opacity: 0.45, cursor: "not-allowed" }
-              : { background: `linear-gradient(135deg, ${island.color}10 0%, ${island.color}1A 100%)`, border: `1px solid ${island.color}30`, boxShadow: `0 4px 20px ${island.color}18` }
-            }
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
-                style={island.locked
-                  ? { background: "var(--muted)" }
-                  : { background: `${island.color}22`, border: `1px solid ${island.color}44` }
-                }>
-                {island.locked
-                  ? <Lock className="w-5 h-5 text-muted-foreground" />
-                  : <island.Icon className="w-6 h-6" style={{ color: island.color }} />
-                }
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-muted-foreground">Νησί {island.id}</span>
-                  {!island.locked && (
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">
-                      Ξεκλείδωτο
-                    </span>
-                  )}
-                </div>
-                <p className="text-base font-extrabold text-foreground">{island.name}</p>
-                {island.locked && island.unlockRequirement && (
-                  <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                    <Lock className="w-2.5 h-2.5" /> {island.unlockRequirement}
-                  </p>
-                )}
-                {!island.locked && (
-                  <div className="flex items-center gap-1 mt-1">
-                    {island.missions.map((m) => (
-                      <div key={m.id} className={`w-2 h-2 rounded-full ${m.completed ? "bg-emerald-400" : "bg-muted"}`} />
-                    ))}
-                  </div>
-                )}
-              </div>
-              {!island.locked && <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0" />}
-            </div>
-          </button>
-        ))}
-      </div>
-
-      {/* Island missions panel */}
-      {selectedIsland && !activeMission && (
-        <div className="fixed inset-0 z-30 flex flex-col bg-background animate-fade-in">
-          <div className="flex items-center justify-between px-5 pt-6 pb-4 border-b border-border">
-            <div>
-              <span className="text-xs text-muted-foreground font-semibold">Νησί {selectedIsland.id}</span>
-              <h3 className="text-xl font-extrabold text-foreground flex items-center gap-2">
-                <selectedIsland.Icon className="w-5 h-5" style={{ color: selectedIsland.color }} />
-                {selectedIsland.name}
-              </h3>
-            </div>
-            <button type="button" aria-label="Κλείσιμο" onClick={() => setSelectedIsland(null)}
-              className="text-muted-foreground hover:text-foreground transition-colors">
-              <X className="w-5 h-5" />
+    <div className="flex flex-col gap-4">
+      <p className="text-xs font-bold uppercase tracking-widest text-[#5A7A7A]">Κουίζ</p>
+      <p className="font-extrabold text-[#002E39] text-base leading-snug">{question.question}</p>
+      <div className="flex flex-col gap-2.5">
+        {question.options.map((opt, idx) => {
+          const isCorrect = idx === question.correctIndex;
+          const isSelected = idx === selected;
+          let bg = "white", border = "rgba(0,46,57,0.15)", color = "#002E39";
+          if (answered) {
+            if (isCorrect) { bg = "rgba(6,214,160,0.15)"; border = "#06D6A0"; color = "#065f46"; }
+            else if (isSelected) { bg = "rgba(255,107,107,0.15)"; border = "#FF6B6B"; color = "#7f1d1d"; }
+          }
+          return (
+            <button key={idx} type="button" onClick={() => handleSelect(idx)}
+              className="w-full text-left px-4 py-3.5 rounded-2xl border-2 font-bold text-sm transition-all active:scale-[0.98]"
+              style={{ background:bg, borderColor:border, color }}>
+              {opt}
             </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── Learning modal ───────────────────────────────────────────────────────────
+
+type Step = "video"|"flip-cards"|"quiz"|"result";
+
+function LearningModal({ island, onClose, onComplete }: {
+  island: IslandData; onClose: () => void; onComplete: () => void;
+}) {
+  const [step, setStep] = useState<Step>("video");
+  const [flipQueue, setFlipQueue] = useState<FlipCard[]>([...island.flipCards]);
+  const [flipIdx, setFlipIdx] = useState(0);
+  const [flipKey, setFlipKey] = useState(0);
+  const correctRef = useRef(0);
+
+  const currentFlip = flipQueue[flipIdx];
+  const stepOrder: Step[] = ["video","flip-cards","quiz"];
+  const stepIdx = stepOrder.indexOf(step);
+
+  function advanceFlip(correct: boolean) {
+    if (!correct) setFlipQueue(q => [...q, currentFlip]);
+    else correctRef.current += 1;
+    const next = flipIdx + 1;
+    setTimeout(() => {
+      if (correct && next >= flipQueue.length) setStep("quiz");
+      else { setFlipIdx(next); setFlipKey(k => k + 1); }
+    }, 700);
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col justify-end" onClick={onClose}>
+      <motion.div
+        className="rounded-t-3xl border-t p-5 max-h-[92vh] overflow-y-auto"
+        style={{ background:"#F0FAFA", borderColor:"rgba(0,46,57,0.12)" }}
+        initial={{ y:"100%" }} animate={{ y:0 }} exit={{ y:"100%" }}
+        transition={{ type:"spring", damping:28, stiffness:300 }}
+        onClick={e => e.stopPropagation()}>
+        <div className="w-10 h-1 rounded-full mx-auto mb-4" style={{ background:"rgba(0,46,57,0.15)" }} />
+        <div className="flex items-center justify-between mb-5">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#5A7A7A]">
+              Νησί {island.level} · {island.landmark}
+            </p>
+            <p className="text-lg font-extrabold text-[#002E39]">
+              {step==="video" && "Δες το βίντεο"}
+              {step==="flip-cards" && "Αλήθεια ή Μύθος"}
+              {step==="quiz" && "Κουίζ"}
+              {step==="result" && "Ολοκληρώθηκε! 🎉"}
+            </p>
           </div>
-          <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-3">
-            <div className="flex items-center gap-2 mb-1">
-              <Star className="w-4 h-4 text-[#F59E0B]" />
-              <span className="text-sm text-muted-foreground font-semibold">
-                {selectedIsland.missions.filter((m) => m.completed).length}/{selectedIsland.missions.length} missions ολοκληρωμένα
-              </span>
-            </div>
-            {selectedIsland.missions.map((mission) => (
-              <MissionRow key={mission.id} mission={mission} onClick={() => setActiveMission(mission)} />
+          <button type="button" onClick={onClose}
+            className="w-8 h-8 rounded-full flex items-center justify-center"
+            style={{ background:"rgba(0,46,57,0.08)" }}>
+            <X className="w-4 h-4 text-[#5A7A7A]" />
+          </button>
+        </div>
+
+        {step !== "result" && (
+          <div className="flex gap-1.5 mb-5">
+            {stepOrder.map((s, i) => (
+              <div key={s} className="flex-1 h-1 rounded-full transition-all duration-300"
+                style={{ background: s===step ? "#002E39" : i<stepIdx ? "#06D6A0" : "rgba(0,46,57,0.12)" }} />
             ))}
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Mission modal */}
-      {activeMission && (
-        <MissionModal
-          mission={activeMission}
-          onClose={() => setActiveMission(null)}
-          onComplete={handleComplete}
-        />
-      )}
+        <AnimatePresence mode="wait">
+          {step==="video" && (
+            <motion.div key="video" initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-16 }}
+              className="flex flex-col gap-4">
+              <div className="video-slot">
+                <div className="video-play"><Play className="w-6 h-6 text-white ml-1" /></div>
+                <p className="text-[#5A7A7A] text-xs font-semibold z-10">Βίντεο: {island.label}</p>
+              </div>
+              <button type="button" onClick={() => setStep("flip-cards")}
+                className="w-full py-3.5 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform"
+                style={{ background:"#002E39", color:"white" }}>
+                Συνέχεια <ChevronRight className="w-4 h-4" />
+              </button>
+            </motion.div>
+          )}
+
+          {step==="flip-cards" && currentFlip && (
+            <motion.div key={`flip-${flipKey}`} initial={{ opacity:0, x:24 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:-24 }}>
+              <div className="flex justify-between text-xs text-[#5A7A7A] mb-3">
+                <span>Κάρτα {flipIdx+1} / {flipQueue.length}</span>
+                <span>{correctRef.current} σωστά</span>
+              </div>
+              <FlipCardView key={flipKey} card={currentFlip} onResult={advanceFlip} />
+            </motion.div>
+          )}
+
+          {step==="quiz" && (
+            <motion.div key="quiz" initial={{ opacity:0, x:24 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:-24 }}>
+              <QuizView question={island.quiz} onResult={ok => { if (ok) setTimeout(() => setStep("result"), 700); }} />
+            </motion.div>
+          )}
+
+          {step==="result" && (
+            <motion.div key="result" initial={{ opacity:0, scale:0.88 }} animate={{ opacity:1, scale:1 }}
+              className="flex flex-col items-center gap-5 py-6">
+              <motion.div animate={{ rotate:[0,-12,12,-12,12,0], scale:[1,1.2,1] }} transition={{ duration:0.9 }}
+                className="text-6xl">🏆</motion.div>
+              <div className="text-center">
+                <p className="text-2xl font-extrabold text-[#002E39] mb-1">Μπράβο!</p>
+                <p className="text-sm text-[#5A7A7A]">Ολοκλήρωσες το <span className="font-bold text-[#002E39]">{island.label}</span></p>
+              </div>
+              <div className="flex items-center gap-2 px-5 py-3 rounded-2xl shadow"
+                style={{ background:"linear-gradient(135deg,#002E39,#006D77)" }}>
+                <Zap className="w-5 h-5" style={{ color:"#F59E0B" }} />
+                <span className="text-white font-extrabold text-lg">+{island.xpReward} XP</span>
+              </div>
+              <button type="button" onClick={onComplete}
+                className="w-full py-3.5 rounded-2xl font-extrabold text-sm active:scale-95 transition-transform"
+                style={{ background:"#002E39", color:"white" }}>
+                Πλεύσε στο επόμενο νησί 🏴‍☠️
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </div>
+  );
+}
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
+
+export default function AcademyPage() {
+  const { currentIdx, unlockedIds, totalXP, ready, completeIsland } = useProgress();
+  const [activeIsland, setActiveIsland] = useState<IslandData|null>(null);
+
+  if (!ready) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
+          style={{ borderColor:"#5BB8D4", borderTopColor:"transparent" }} />
+      </div>
+    );
+  }
+
+  const current = ISLANDS[currentIdx];
+
+  return (
+    <div className="-mx-4">
+      {/* Sticky top HUD */}
+      <div
+        className="sticky top-0 z-40 flex items-center justify-between px-4 py-2.5"
+        style={{
+          background:"rgba(91,184,212,0.95)",
+          backdropFilter:"blur(12px)",
+          borderBottom:"1px solid rgba(255,255,255,0.3)",
+        }}
+      >
+        <div>
+          <p className="text-white font-extrabold text-base leading-tight">🗺️ Χάρτης Θησαυρού</p>
+          <p className="text-white/75 text-xs">Νησί {current.level}: {current.label}</p>
+        </div>
+        <div className="flex items-center gap-3">
+          {/* Island progress dots */}
+          <div className="flex items-center gap-1">
+            {ISLANDS.map((island, idx) => (
+              <div key={island.id} className="rounded-full transition-all duration-300"
+                style={{
+                  width: idx === currentIdx ? 20 : 7, height: 7,
+                  background: unlockedIds.has(island.id)
+                    ? idx === currentIdx ? "white" : "rgba(255,255,255,0.65)"
+                    : "rgba(255,255,255,0.22)",
+                }} />
+            ))}
+          </div>
+          {/* XP chip */}
+          <div className="flex items-center gap-1 px-2.5 py-1 rounded-full"
+            style={{ background:"rgba(0,0,0,0.22)" }}>
+            <Zap className="w-3.5 h-3.5" style={{ color:"#F59E0B" }} />
+            <span className="text-white font-extrabold text-sm">{totalXP}</span>
+          </div>
+        </div>
+      </div>
+
+      <OceanMap currentIdx={currentIdx} unlockedIds={unlockedIds} onIslandPress={setActiveIsland} />
+
+      <AnimatePresence>
+        {activeIsland && (
+          <LearningModal
+            island={activeIsland}
+            onClose={() => setActiveIsland(null)}
+            onComplete={() => {
+              completeIsland(activeIsland.id, activeIsland.xpReward);
+              setActiveIsland(null);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

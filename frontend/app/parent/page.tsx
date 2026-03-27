@@ -265,13 +265,18 @@ export default function ParentOverview() {
   const [children, setChildren] = useState(MOCK_CHILDREN);
   const [selectedChild, setSelectedChild] = useState<Child | null>(null);
 
-  function handleFreezeToggle(id: string, newStatus: CardStatus) {
+  async function handleFreezeToggle(id: string, newStatus: CardStatus) {
+    // Optimistic update
     setChildren((prev) =>
       prev.map((c) => (c.id === id ? { ...c, cardStatus: newStatus } : c))
     );
     if (selectedChild?.id === id) {
       setSelectedChild((prev) => prev ? { ...prev, cardStatus: newStatus } : null);
     }
+    // Sync to API
+    try {
+      await fetch(`/api/card/${id}/freeze`, { method: "POST" });
+    } catch (_) {}
   }
 
   const total = totalBalance(children);
