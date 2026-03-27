@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Eye, EyeOff, ShieldCheck, Zap, ShoppingBag, Lock } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck, Zap, ShoppingBag, Lock, Snowflake } from "lucide-react";
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
 

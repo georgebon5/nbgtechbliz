@@ -1,9 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
-
-const BTN = 62;
-const MARGIN = 14;
+import { useState, useRef, useEffect } from "react";
 
 type Message = {
   role: "user" | "assistant";
@@ -19,6 +16,28 @@ const SUGGESTIONS = [
   "Γιατί να αποταμιεύω;",
 ];
 
+const BTN_SIZE = 62;
+const MARGIN = 16;
+const NAV_HEIGHT = 80;
+
+function snapToCorner(x: number, y: number) {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const corners = [
+    { x: MARGIN,               y: MARGIN },
+    { x: W - BTN_SIZE - MARGIN, y: MARGIN },
+    { x: MARGIN,               y: H - BTN_SIZE - NAV_HEIGHT },
+    { x: W - BTN_SIZE - MARGIN, y: H - BTN_SIZE - NAV_HEIGHT },
+  ];
+  const cx = x + BTN_SIZE / 2;
+  const cy = y + BTN_SIZE / 2;
+  return corners.reduce((best, c) =>
+    Math.hypot(cx - (c.x + BTN_SIZE / 2), cy - (c.y + BTN_SIZE / 2)) <
+    Math.hypot(cx - (best.x + BTN_SIZE / 2), cy - (best.y + BTN_SIZE / 2))
+      ? c : best
+  );
+}
+
 export default function SofiaChat() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -27,52 +46,53 @@ export default function SofiaChat() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // ── Draggable button ──────────────────────────────────────────────────────
-  type Pos = { side: "left" | "right"; y: number };
-  const [pos, setPos] = useState<Pos>({ side: "right", y: -1 });
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const liveY = useRef(-1);
-  const drag = useRef({ active: false, startClientY: 0, startY: 0, moved: false });
+  // Draggable button position
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [snapping, setSnapping] = useState(false);
+  const dragStart = useRef({ px: 0, py: 0, bx: 0, by: 0 });
+  const hasDragged = useRef(false);
 
   useEffect(() => {
-    const defaultY = window.innerHeight - BTN - 90;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const defaultPos = { x: W - BTN_SIZE - MARGIN, y: H - BTN_SIZE - NAV_HEIGHT };
     try {
-      const saved = localStorage.getItem("sofia_pos_v2");
-      if (saved) { const p = JSON.parse(saved); liveY.current = p.y; setPos(p); return; }
+      const saved = localStorage.getItem("sofia_pos_v3");
+      if (saved) { setPos(JSON.parse(saved)); return; }
     } catch {}
-    liveY.current = defaultY;
-    setPos({ side: "right", y: defaultY });
-  }, []);
-
-  const savePos = useCallback((p: Pos) => {
-    setPos(p);
-    liveY.current = p.y;
-    try { localStorage.setItem("sofia_pos_v2", JSON.stringify(p)); } catch {}
+    setPos(defaultPos);
   }, []);
 
   function onPointerDown(e: React.PointerEvent<HTMLButtonElement>) {
-    drag.current = { active: true, startClientY: e.clientY, startY: liveY.current, moved: false };
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    hasDragged.current = false;
+    dragStart.current = { px: e.clientX, py: e.clientY, bx: pos!.x, by: pos!.y };
+    setDragging(true);
+    setSnapping(false);
   }
 
   function onPointerMove(e: React.PointerEvent<HTMLButtonElement>) {
-    if (!drag.current.active) return;
-    const dy = e.clientY - drag.current.startClientY;
-    if (!drag.current.moved && Math.abs(dy) > 6) drag.current.moved = true;
-    if (!drag.current.moved) return;
-    const newY = Math.max(MARGIN, Math.min(window.innerHeight - BTN - MARGIN, drag.current.startY + dy));
-    liveY.current = newY;
-    if (btnRef.current) btnRef.current.style.top = newY + "px";
+    if (!dragging || !pos) return;
+    const dx = e.clientX - dragStart.current.px;
+    const dy = e.clientY - dragStart.current.py;
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasDragged.current = true;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    setPos({
+      x: Math.max(MARGIN, Math.min(W - BTN_SIZE - MARGIN, dragStart.current.bx + dx)),
+      y: Math.max(MARGIN, Math.min(H - BTN_SIZE - NAV_HEIGHT, dragStart.current.by + dy)),
+    });
   }
 
-  function onPointerUp(e: React.PointerEvent<HTMLButtonElement>) {
-    if (!drag.current.active) return;
-    drag.current.active = false;
-    if (!drag.current.moved) { setOpen(o => !o); return; }
-    const side: "left" | "right" = e.clientX < window.innerWidth / 2 ? "left" : "right";
-    savePos({ side, y: liveY.current });
+  function onPointerUp() {
+    setDragging(false);
+    if (!hasDragged.current) { setOpen(o => !o); return; }
+    const corner = snapToCorner(pos!.x, pos!.y);
+    setSnapping(true);
+    setPos(corner);
+    try { localStorage.setItem("sofia_pos_v3", JSON.stringify(corner)); } catch {}
   }
-  // ─────────────────────────────────────────────────────────────────────────
 
   useEffect(() => {
     if (open && messages.length === 0) {
@@ -125,16 +145,24 @@ export default function SofiaChat() {
     }
   };
 
+  if (!pos) return null;
+
+  // Position chat panel above/beside the button, keeping it on screen
+  const W = typeof window !== "undefined" ? window.innerWidth : 390;
+  const panelW = 340;
+  const panelLeft = Math.max(8, Math.min(pos.x + BTN_SIZE / 2 - panelW / 2, W - panelW - 8));
+  const panelBottom = typeof window !== "undefined" ? window.innerHeight - pos.y + 12 : 100;
+
   return (
     <>
       {/* Chat panel */}
-      {open && pos.y > 0 && (
+      {open && pos && (
         <div
           style={{
             position: "fixed",
-            top: Math.max(MARGIN, pos.y - 500),
-            ...(pos.side === "right" ? { right: MARGIN } : { left: MARGIN }),
-            width: 340,
+            bottom: panelBottom,
+            left: panelLeft,
+            width: panelW,
             maxHeight: "70vh",
             display: "flex",
             flexDirection: "column",
@@ -413,23 +441,21 @@ export default function SofiaChat() {
         </div>
       )}
 
-      {/* Floating button */}
-      {pos.y > 0 && (
+      {/* Draggable floating button */}
       <button
         type="button"
-        ref={btnRef}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         style={{
           position: "fixed",
-          top: pos.y,
-          ...(pos.side === "right" ? { right: MARGIN } : { left: MARGIN }),
-          width: BTN,
-          height: BTN,
+          left: pos?.x,
+          top: pos?.y,
+          width: BTN_SIZE,
+          height: BTN_SIZE,
           borderRadius: "50%",
           border: "none",
-          cursor: "grab",
+          cursor: dragging ? "grabbing" : "grab",
           zIndex: 9999,
           padding: 0,
           overflow: "hidden",
@@ -438,7 +464,8 @@ export default function SofiaChat() {
           boxShadow: open
             ? "0 0 0 3px #00B4D8, 0 8px 32px rgba(0,180,216,0.5)"
             : "0 4px 24px rgba(0,0,0,0.5), 0 0 0 2px rgba(0,180,216,0.3)",
-          transition: "box-shadow 0.2s",
+          transition: snapping && !dragging ? "left 0.35s cubic-bezier(0.34,1.56,0.64,1), top 0.35s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s" : "box-shadow 0.2s",
+          transform: open ? "scale(0.95)" : "scale(1)",
           background: "linear-gradient(135deg, #003087, #0050c8)",
         }}
         title="Μίλα με τη Μικρή Σοφία"
@@ -449,7 +476,6 @@ export default function SofiaChat() {
           style={{ width: "100%", height: "100%", objectFit: "contain", objectPosition: "center" }}
         />
       </button>
-      )}
     </>
   );
 }
