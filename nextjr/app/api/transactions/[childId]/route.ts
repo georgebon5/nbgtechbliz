@@ -1,16 +1,10 @@
 import { NextRequest, NextResponse } from "next/server"
 import { MOCK_TRANSACTIONS, getUserById } from "@/lib/mockData"
-import { extractBearerToken, parseToken } from "@/lib/auth"
 
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ childId: string }> }
 ) {
-  const token = extractBearerToken(req.headers.get("authorization"))
-  if (!token || !parseToken(token)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  }
-
   const { childId } = await params
 
   const user = getUserById(childId)
