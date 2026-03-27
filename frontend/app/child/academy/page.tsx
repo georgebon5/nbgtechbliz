@@ -157,6 +157,45 @@ function useProgress() {
   return { currentIdx, unlockedIds, totalXP, ready, completeIsland };
 }
 
+// ─── Animated wave band ───────────────────────────────────────────────────────
+
+function WaveBand({
+  y, opacity = 0.18, duration = 7, reverse = false, amplitude = 8,
+}: {
+  y: number; opacity?: number; duration?: number; reverse?: boolean; amplitude?: number;
+}) {
+  const h = amplitude * 2 + 6;
+  const mid = amplitude + 3;
+  // sine-like wave crest path
+  const crest = `M0 ${mid} Q100 ${mid - amplitude} 200 ${mid} Q300 ${mid + amplitude} 400 ${mid} Q500 ${mid - amplitude} 600 ${mid} Q700 ${mid + amplitude} 800 ${mid}`;
+  // filled body below crest
+  const fill  = `${crest} L800 ${h} L0 ${h} Z`;
+
+  return (
+    <motion.div
+      className="absolute pointer-events-none"
+      style={{ top: y, left: "-15%", width: "130%", zIndex: 2 }}
+      animate={{ x: reverse ? ["0%", "-12%", "0%"] : ["0%", "12%", "0%"] }}
+      transition={{ duration, repeat: Infinity, ease: "easeInOut" }}
+    >
+      <svg width="100%" height={h} viewBox={`0 0 800 ${h}`} preserveAspectRatio="none">
+        {/* wave body — gives the water volume */}
+        <path d={fill} fill={`rgba(255,255,255,${opacity * 0.45})`} />
+        {/* bright foam crest on top */}
+        <path d={crest} fill="none" stroke={`rgba(255,255,255,${opacity})`} strokeWidth="2.2" strokeLinecap="round" />
+        {/* glint highlight just below crest */}
+        <path
+          d={`M0 ${mid + 2} Q100 ${mid - amplitude + 2} 200 ${mid + 2} Q300 ${mid + amplitude + 2} 400 ${mid + 2} Q500 ${mid - amplitude + 2} 600 ${mid + 2} Q700 ${mid + amplitude + 2} 800 ${mid + 2}`}
+          fill="none"
+          stroke={`rgba(255,255,255,${opacity * 0.35})`}
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+      </svg>
+    </motion.div>
+  );
+}
+
 // ─── Animated sea creature ────────────────────────────────────────────────────
 
 function SeaCreature({
@@ -166,7 +205,7 @@ function SeaCreature({
   return (
     <motion.div
       className="absolute pointer-events-none select-none"
-      style={{ left: `${x}%`, top: y, fontSize: 28 * scale, zIndex: 2 }}
+      style={{ left: `${x}%`, top: y, fontSize: 34 * scale, zIndex: 2 }}
       animate={{ y: [0, -floatY, 0], x: [0, floatX, 0] }}
       transition={{ duration, repeat: Infinity, ease: "easeInOut", delay }}
     >
@@ -175,18 +214,43 @@ function SeaCreature({
   );
 }
 
-// ─── Drifting cloud ───────────────────────────────────────────────────────────
+// ─── Dolphin (arc jump) ───────────────────────────────────────────────────────
 
-function Cloud({ y, delay = 0, size = 1 }: { y: number; delay?: number; size?: number }) {
+function Dolphin({ x, y, delay = 0 }: { x: number; y: number; delay?: number }) {
+  return (
+    <motion.div
+      className="absolute pointer-events-none select-none"
+      style={{ left: `${x}%`, top: y, fontSize: 38, zIndex: 2 }}
+      animate={{ y: [0, -34, 0], rotate: [-10, 10, -10], opacity: [0.85, 1, 0.85] }}
+      transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut", delay }}
+    >
+      🐬
+    </motion.div>
+  );
+}
+
+// ─── Drifting cloud (SVG) ─────────────────────────────────────────────────────
+
+function Cloud({ y, delay = 0, size = 1, slow = false }: { y: number; delay?: number; size?: number; slow?: boolean }) {
+  const w = Math.round(90 * size);
+  const h = Math.round(50 * size);
   return (
     <motion.div
       className="absolute pointer-events-none select-none z-10"
-      style={{ top: y, fontSize: 36 * size }}
-      initial={{ left: "-15%" }}
-      animate={{ left: "110%" }}
-      transition={{ duration: 28 + delay * 4, repeat: Infinity, ease: "linear", delay }}
+      style={{ top: y }}
+      initial={{ left: "-18%" }}
+      animate={{ left: "115%" }}
+      transition={{ duration: slow ? 55 + delay * 6 : 28 + delay * 4, repeat: Infinity, ease: "linear", delay }}
     >
-      ☁️
+      <svg width={w} height={h} viewBox="0 0 90 50" fill="none">
+        <ellipse cx="45" cy="34" rx="38" ry="16" fill="white" opacity="0.95" />
+        <ellipse cx="26" cy="30" rx="18" ry="14" fill="white" opacity="0.95" />
+        <ellipse cx="45" cy="24" rx="22" ry="18" fill="white" opacity="0.95" />
+        <ellipse cx="64" cy="28" rx="16" ry="13" fill="white" opacity="0.95" />
+        <ellipse cx="72" cy="34" rx="14" ry="11" fill="white" opacity="0.9" />
+        {/* soft shadow under cloud */}
+        <ellipse cx="45" cy="47" rx="32" ry="4" fill="rgba(100,160,200,0.18)" />
+      </svg>
     </motion.div>
   );
 }
@@ -196,9 +260,9 @@ function Cloud({ y, delay = 0, size = 1 }: { y: number; delay?: number; size?: n
 function SharkFin({ x, y, delay = 0 }: { x: number; y: number; delay?: number }) {
   return (
     <motion.div
-      className="absolute pointer-events-none select-none z-2"
-      style={{ left: `${x}%`, top: y, fontSize: 22 }}
-      animate={{ x: [0, 40, 0], opacity: [0.7, 1, 0.7] }}
+      className="absolute pointer-events-none select-none"
+      style={{ left: `${x}%`, top: y, fontSize: 28, zIndex: 2 }}
+      animate={{ x: [0, 44, 0], opacity: [0.75, 1, 0.75] }}
       transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay }}
     >
       🦈
@@ -206,18 +270,37 @@ function SharkFin({ x, y, delay = 0 }: { x: number; y: number; delay?: number })
   );
 }
 
-// ─── Sailboat drifting ────────────────────────────────────────────────────────
+// ─── Sailboat drifting (SVG cartoon) ─────────────────────────────────────────
 
 function DriftingBoat({ y, delay = 0 }: { y: number; delay?: number }) {
   return (
     <motion.div
-      className="absolute pointer-events-none select-none z-5 text-3xl"
-      style={{ top: y }}
-      initial={{ left: "105%" }}
-      animate={{ left: "-10%" }}
-      transition={{ duration: 35 + delay * 5, repeat: Infinity, ease: "linear", delay }}
+      className="absolute pointer-events-none select-none"
+      style={{ top: y, zIndex: 5 }}
+      initial={{ left: "108%" }}
+      animate={{ left: "-12%", rotate: [-3, 3, -3] }}
+      transition={{
+        left: { duration: 38 + delay * 5, repeat: Infinity, ease: "linear", delay },
+        rotate: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+      }}
     >
-      ⛵
+      <svg width="58" height="52" viewBox="0 0 58 52" fill="none">
+        {/* Hull */}
+        <path d="M6 34 Q29 44 52 34 L48 42 Q29 50 10 42 Z" fill="#8B4513" />
+        <path d="M8 34 Q29 42 50 34 L47 40 Q29 48 11 40 Z" fill="#A0522D" />
+        {/* Deck line */}
+        <rect x="10" y="32" width="38" height="3" rx="1.5" fill="#6B3410" />
+        {/* Mast */}
+        <rect x="28" y="10" width="2.5" height="24" rx="1" fill="#5C3317" />
+        {/* Main sail */}
+        <path d="M30 11 L30 33 L10 28 Z" fill="white" opacity="0.95" stroke="#ddd" strokeWidth="0.5" />
+        {/* Front sail */}
+        <path d="M28.5 14 L28.5 30 L16 26 Z" fill="white" opacity="0.8" stroke="#ddd" strokeWidth="0.4" />
+        {/* Flag */}
+        <path d="M30.5 10 L40 13 L30.5 16 Z" fill="#F5C842" />
+        {/* Waterline highlight */}
+        <path d="M8 40 Q29 46 50 40" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
     </motion.div>
   );
 }
@@ -264,39 +347,58 @@ function IslandNode({
         transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
         whileTap={unlocked ? { scale: 0.93 } : {}}
       >
+        {/* Pulsing glow ring for current island */}
+        {isCurrent && (
+          <motion.div
+            className="absolute inset-0 rounded-full pointer-events-none"
+            style={{
+              width: s + 20, height: s + 20,
+              top: -10, left: -10,
+              borderRadius: "50%",
+              border: "4px solid #00D4E0",
+              zIndex: 1,
+            }}
+            animate={{ opacity: [0.5, 1, 0.5], scale: [0.96, 1.06, 0.96] }}
+            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          />
+        )}
+
         {/* Drop shadow layer */}
         <svg viewBox="0 0 100 100" width={s} height={s} className="absolute inset-0"
-          style={{ filter: "drop-shadow(0 12px 28px rgba(0,0,0,0.38))" }}>
+          style={{ filter: "drop-shadow(0 14px 32px rgba(0,0,0,0.42))" }}>
           {/* Outer wet sand */}
-          <path d={blob.outer} fill="#C8922A" />
+          <path d={blob.outer} fill="#D4A017" />
           {/* Inner dry sand */}
-          <path d={blob.inner} fill="#F5D87B" />
+          <path d={blob.inner} fill="#FFE066" />
           {/* Sand highlight */}
           <defs>
             <radialGradient id={`sh${island.level}`} cx="38%" cy="32%" r="52%">
-              <stop offset="0%" stopColor="white" stopOpacity={0.55} />
+              <stop offset="0%" stopColor="white" stopOpacity={0.65} />
               <stop offset="100%" stopColor="white" stopOpacity={0} />
             </radialGradient>
           </defs>
           <path d={blob.inner} fill={`url(#sh${island.level})`} />
           {/* Vegetation dots */}
           {island.level <= 2 && <>
-            <circle cx={42} cy={38} r={8} fill="#3AAD70" opacity={0.9} />
-            <circle cx={56} cy={48} r={6} fill="#2D8C5A" opacity={0.85} />
-            <circle cx={40} cy={55} r={5} fill="#3AAD70" opacity={0.8} />
+            <circle cx={42} cy={38} r={10} fill="#22C55E" opacity={0.95} />
+            <circle cx={56} cy={48} r={8}  fill="#16A34A" opacity={0.9} />
+            <circle cx={40} cy={55} r={7}  fill="#22C55E" opacity={0.85} />
+            <circle cx={52} cy={36} r={6}  fill="#4ADE80" opacity={0.8} />
           </>}
           {island.level === 3 && <>
-            <ellipse cx={50} cy={30} rx={8} ry={12} fill="#888" opacity={0.7} />
-            <ellipse cx={50} cy={28} rx={5} ry={7} fill="#666" opacity={0.8} />
-            <circle cx={38} cy={58} r={7} fill="#3AAD70" opacity={0.9} />
-            <circle cx={62} cy={60} r={6} fill="#2D8C5A" opacity={0.8} />
+            <ellipse cx={50} cy={30} rx={9} ry={13} fill="#777" opacity={0.75} />
+            <ellipse cx={50} cy={27} rx={6} ry={8}  fill="#555" opacity={0.85} />
+            <circle cx={38} cy={58} r={9}  fill="#22C55E" opacity={0.95} />
+            <circle cx={62} cy={60} r={8}  fill="#16A34A" opacity={0.9} />
+            <circle cx={46} cy={62} r={6}  fill="#4ADE80" opacity={0.8} />
           </>}
           {island.level >= 4 && <>
-            <circle cx={38} cy={36} r={8} fill="#3AAD70" opacity={0.9} />
-            <circle cx={54} cy={32} r={7} fill="#2D8C5A" opacity={0.85} />
-            <circle cx={62} cy={52} r={8} fill="#3AAD70" opacity={0.9} />
-            <circle cx={36} cy={56} r={6} fill="#2D8C5A" opacity={0.8} />
-            <circle cx={52} cy={60} r={5} fill="#3AAD70" opacity={0.75} />
+            <circle cx={38} cy={36} r={10} fill="#22C55E" opacity={0.95} />
+            <circle cx={54} cy={32} r={9}  fill="#16A34A" opacity={0.9} />
+            <circle cx={62} cy={52} r={10} fill="#22C55E" opacity={0.95} />
+            <circle cx={36} cy={56} r={8}  fill="#16A34A" opacity={0.85} />
+            <circle cx={52} cy={60} r={7}  fill="#4ADE80" opacity={0.8} />
+            <circle cx={44} cy={44} r={5}  fill="#22C55E" opacity={0.75} />
           </>}
         </svg>
 
@@ -308,14 +410,15 @@ function IslandNode({
 
         {/* Level badge */}
         <div
-          className="absolute top-0.5 right-0.5 flex items-center justify-center font-black rounded-full shadow-lg"
+          className="absolute top-0.5 right-0.5 flex items-center justify-center font-black rounded-full shadow-lg gap-px"
           style={{
-            width: s * 0.2, height: s * 0.2, fontSize: s * 0.1,
-            background: "#002E39", color: "white",
-            border: "2px solid rgba(255,255,255,0.35)", zIndex: 10,
+            width: s * 0.26, height: s * 0.26, fontSize: s * 0.095,
+            background: "linear-gradient(135deg, #F5C842, #E6A817)",
+            color: "#002E39",
+            border: "2.5px solid white", zIndex: 10,
           }}
         >
-          {island.level}
+          ⭐{island.level}
         </div>
 
         {/* Lock overlay */}
@@ -356,31 +459,54 @@ function OceanMap({
       className="relative overflow-hidden"
       style={{
         height: MAP_HEIGHT,
-        // Cartoon ocean blue - same as reference image
-        background: "#5BB8D4",
-        // Repeating wave pattern
-        backgroundImage: `
-          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='30'%3E%3Cpath d='M0 15 Q20 8 40 15 Q60 22 80 15' fill='none' stroke='rgba(255,255,255,0.28)' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"),
-          linear-gradient(to bottom, %235BB8D4 0%25, %234AAEC8 40%25, %23399BB8 70%25, %23287FA0 100%25)
-        `,
-        backgroundSize: "80px 30px, 100% 100%",
-        backgroundRepeat: "repeat, no-repeat",
+        background: "#29BBE8",
       }}
     >
-      {/* Horizon glow at top */}
-      <div className="absolute inset-x-0 top-0 h-24 pointer-events-none"
-        style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0.18), transparent)" }} />
+      {/* Horizon glow */}
+      <div className="absolute inset-x-0 top-0 h-36 pointer-events-none"
+        style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0.25), transparent)", zIndex: 1 }} />
 
-      {/* Clouds */}
-      <Cloud y={60}  delay={0}   size={1.1} />
-      <Cloud y={110} delay={7}   size={0.8} />
-      <Cloud y={40}  delay={14}  size={1.3} />
-      <Cloud y={250} delay={3}   size={0.9} />
-      <Cloud y={600} delay={10}  size={1.0} />
-      <Cloud y={950} delay={5}   size={1.2} />
-      <Cloud y={1300} delay={18} size={0.85} />
+      {/* ── Animated wave bands throughout the map ── */}
+      {/* Cluster 1 */}
+      <WaveBand y={90}   opacity={0.30} duration={6.5} amplitude={9} />
+      <WaveBand y={118}  opacity={0.18} duration={8.5} amplitude={6} reverse />
+      {/* Cluster 2 */}
+      <WaveBand y={310}  opacity={0.28} duration={7.2} amplitude={10} />
+      <WaveBand y={340}  opacity={0.16} duration={9.2} amplitude={6}  reverse />
+      {/* Cluster 3 */}
+      <WaveBand y={550}  opacity={0.27} duration={8}   amplitude={9}  reverse />
+      <WaveBand y={580}  opacity={0.16} duration={6.5} amplitude={6} />
+      {/* Cluster 4 */}
+      <WaveBand y={780}  opacity={0.29} duration={7}   amplitude={10} />
+      <WaveBand y={810}  opacity={0.16} duration={9.5} amplitude={6}  reverse />
+      {/* Cluster 5 */}
+      <WaveBand y={1010} opacity={0.27} duration={6.2} amplitude={9}  reverse />
+      <WaveBand y={1040} opacity={0.16} duration={8.5} amplitude={6} />
+      {/* Cluster 6 */}
+      <WaveBand y={1240} opacity={0.28} duration={7.8} amplitude={10} />
+      <WaveBand y={1270} opacity={0.16} duration={6.2} amplitude={6}  reverse />
+      {/* Cluster 7 */}
+      <WaveBand y={1460} opacity={0.27} duration={6.8} amplitude={9}  reverse />
+      <WaveBand y={1490} opacity={0.16} duration={8.2} amplitude={6} />
+      {/* Cluster 8 */}
+      <WaveBand y={1680} opacity={0.29} duration={7.5} amplitude={10} />
+      <WaveBand y={1710} opacity={0.17} duration={6.3} amplitude={6}  reverse />
 
-      {/* SVG dashed connecting path */}
+      {/* Fast clouds (foreground) */}
+      <Cloud y={55}   delay={0}   size={1.2} />
+      <Cloud y={105}  delay={7}   size={0.85} />
+      <Cloud y={38}   delay={14}  size={1.4} />
+      <Cloud y={260}  delay={3}   size={0.95} />
+      <Cloud y={610}  delay={10}  size={1.05} />
+      <Cloud y={960}  delay={5}   size={1.25} />
+      <Cloud y={1310} delay={18}  size={0.9} />
+      {/* Slow clouds (background parallax) */}
+      <Cloud y={80}   delay={2}   size={1.6}  slow />
+      <Cloud y={440}  delay={9}   size={1.3}  slow />
+      <Cloud y={820}  delay={20}  size={1.5}  slow />
+      <Cloud y={1180} delay={14}  size={1.2}  slow />
+
+      {/* SVG treasure-map connecting path */}
       <svg
         className="absolute inset-0 pointer-events-none"
         width="100%" height={MAP_HEIGHT}
@@ -388,25 +514,36 @@ function OceanMap({
         preserveAspectRatio="none"
         style={{ zIndex: 3 }}
       >
-        {/* Path shadow */}
-        <path d={PATH_D} fill="none" stroke="rgba(0,60,90,0.25)" strokeWidth="2.5"
-          strokeDasharray="5 6" strokeLinecap="round" />
-        {/* Path white dashes */}
-        <path d={PATH_D} fill="none" stroke="white" strokeWidth="2"
-          strokeDasharray="5 6" strokeLinecap="round" opacity={0.85} />
+        {/* Dark shadow */}
+        <path d={PATH_D} fill="none" stroke="rgba(0,40,70,0.3)" strokeWidth="4"
+          strokeDasharray="6 7" strokeLinecap="round" />
+        {/* Orange treasure-map trail */}
+        <path d={PATH_D} fill="none" stroke="#F5A623" strokeWidth="3.5"
+          strokeDasharray="6 7" strokeLinecap="round" opacity={0.9} />
+        {/* White highlight on top */}
+        <path d={PATH_D} fill="none" stroke="white" strokeWidth="1.5"
+          strokeDasharray="6 7" strokeLinecap="round" opacity={0.6} />
       </svg>
 
-      {/* Sea creatures */}
-      <SeaCreature emoji="🐋" x={72}  y={155}  duration={8}  delay={0}   scale={1.4} floatX={8}  floatY={10} />
-      <SeaCreature emoji="🐙" x={14}  y={620}  duration={7}  delay={1.5} scale={1.5} floatX={16} floatY={14} />
-      <SeaCreature emoji="🐟" x={80}  y={400}  duration={4}  delay={0.5} scale={0.9} />
-      <SeaCreature emoji="🐠" x={8}   y={450}  duration={5}  delay={2}   scale={0.85} />
-      <SeaCreature emoji="🐟" x={85}  y={880}  duration={4.5} delay={1}  scale={0.9} />
-      <SeaCreature emoji="🐡" x={6}   y={1100} duration={6}  delay={0.8} scale={1.0} />
-      <SeaCreature emoji="🐟" x={78}  y={1200} duration={3.8} delay={3}  scale={0.85} />
-      <SeaCreature emoji="🐠" x={12}  y={1500} duration={5.5} delay={1.2} scale={0.9} />
-      <SeaCreature emoji="🦑" x={82}  y={1650} duration={7}  delay={2}   scale={1.2} floatX={12} floatY={16} />
-      <SeaCreature emoji="🐚" x={42}  y={680}  duration={5}  delay={3.5} scale={0.8} floatX={6} floatY={8} />
+      {/* Sea creatures — all scales bumped ~20% */}
+      <SeaCreature emoji="🐋" x={72}  y={155}  duration={8}   delay={0}   scale={1.7}  floatX={8}  floatY={10} />
+      <SeaCreature emoji="🐙" x={14}  y={620}  duration={7}   delay={1.5} scale={1.8}  floatX={16} floatY={14} />
+      <SeaCreature emoji="🐟" x={80}  y={400}  duration={4}   delay={0.5} scale={1.1} />
+      <SeaCreature emoji="🐠" x={8}   y={450}  duration={5}   delay={2}   scale={1.05} />
+      <SeaCreature emoji="🐟" x={85}  y={880}  duration={4.5} delay={1}   scale={1.1} />
+      <SeaCreature emoji="🐡" x={6}   y={1100} duration={6}   delay={0.8} scale={1.2} />
+      <SeaCreature emoji="🐟" x={78}  y={1200} duration={3.8} delay={3}   scale={1.05} />
+      <SeaCreature emoji="🐠" x={12}  y={1500} duration={5.5} delay={1.2} scale={1.1} />
+      <SeaCreature emoji="🦑" x={82}  y={1650} duration={7}   delay={2}   scale={1.45} floatX={12} floatY={16} />
+      <SeaCreature emoji="🐚" x={42}  y={680}  duration={5}   delay={3.5} scale={1.0}  floatX={6}  floatY={8} />
+
+      <SeaCreature emoji="🦀" x={55}  y={1750} duration={4}   delay={1}   scale={1.1}  floatX={8}  floatY={5} />
+      <SeaCreature emoji="🐳" x={5}   y={900}  duration={9}   delay={2.5} scale={1.4}  floatX={12} floatY={10} />
+
+      {/* Dolphins (arc jumps) */}
+      <Dolphin x={60} y={320}  delay={0} />
+      <Dolphin x={25} y={860}  delay={1.2} />
+      <Dolphin x={75} y={1380} delay={0.6} />
 
       {/* Shark fins */}
       <SharkFin x={6}  y={290}  delay={0} />
@@ -414,7 +551,7 @@ function OceanMap({
       <SharkFin x={15} y={1080} delay={1.5} />
       <SharkFin x={72} y={1420} delay={4} />
 
-      {/* Drifting sailboats */}
+      {/* Drifting sailboats (SVG cartoon) */}
       <DriftingBoat y={380}  delay={0} />
       <DriftingBoat y={1000} delay={12} />
       <DriftingBoat y={1550} delay={6} />
@@ -575,7 +712,7 @@ function LearningModal({ island, onClose, onComplete }: {
               {step==="result" && "Ολοκληρώθηκε! 🎉"}
             </p>
           </div>
-          <button type="button" onClick={onClose}
+          <button type="button" onClick={onClose} aria-label="Κλείσιμο"
             className="w-8 h-8 rounded-full flex items-center justify-center"
             style={{ background:"rgba(0,46,57,0.08)" }}>
             <X className="w-4 h-4 text-[#5A7A7A]" />
