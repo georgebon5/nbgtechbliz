@@ -18,7 +18,7 @@ export default function DemoPage() {
           <img src="/qr.png" alt="QR Code" width={260} height={260} />
         </div>
         <p className="text-white/80 text-sm font-semibold">Σκανάρετε για να ανοίξετε την εφαρμογή</p>
-        <p className="text-white/50 text-xs font-mono">nextjr.vercel.app</p>
+        <p className="text-white/50 text-xs font-mono">frontend-sand-pi-23.vercel.app/child</p>
       </div>
 
       {/* Roles */}
