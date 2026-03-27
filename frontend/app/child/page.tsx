@@ -85,19 +85,10 @@ function donutPath(cx: number, cy: number, R: number, r: number, startDeg: numbe
 
 function HeroCard() {
   const [flipped, setFlipped] = useState(false);
-  // showBack switches at the halfway point of the flip (350ms into a 700ms animation)
-  // so the front content is fully edge-on before it disappears — no reversed text visible
-  const [showBack, setShowBack] = useState(false);
   const xpPct = Math.round((ACCOUNT.xp / ACCOUNT.xpNextLevel) * 100);
 
-  function handleFlip() {
-    const goingBack = !flipped;
-    setFlipped(goingBack);
-    setTimeout(() => setShowBack(goingBack), 350);
-  }
-
   return (
-    <div className="relative animate-float" onClick={handleFlip}>
+    <div className="relative animate-float" onClick={() => setFlipped(f => !f)}>
       <div className="absolute -inset-3 rounded-3xl pointer-events-none transition-all duration-700"
         style={{
           background: flipped
@@ -107,20 +98,23 @@ function HeroCard() {
           filter: flipped ? "blur(28px)" : "blur(20px)",
         }} />
 
-      <div className="relative cursor-pointer h-52"
-        style={{
-          transition: "transform 0.7s cubic-bezier(0.4,0.2,0.2,1)",
-          transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+      {/* Perspective wrapper — must be separate from the rotating element */}
+      <div className="relative cursor-pointer h-52" style={{ perspective: "1200px" }}>
+        <div style={{
+          position: "relative",
+          width: "100%",
+          height: "100%",
           transformStyle: "preserve-3d",
-          perspective: "1200px",
+          transition: "transform 0.8s cubic-bezier(0.45, 0.05, 0.55, 0.95)",
+          transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
         }}>
 
-        {/* FRONT — hidden via opacity once showBack=true */}
+        {/* FRONT */}
         <div className="absolute inset-0 rounded-3xl shadow-xl overflow-hidden"
           style={{
             background: "linear-gradient(135deg, #002E39 0%, #005F6B 45%, #007B85 75%, #00D4E0 100%)",
-            opacity: showBack ? 0 : 1,
-            transition: "opacity 0s",
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
           }}>
           <div className="shimmer-overlay" />
           <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full opacity-10"
@@ -152,14 +146,14 @@ function HeroCard() {
           </div>
         </div>
 
-        {/* BACK — hidden via opacity until showBack=true */}
+        {/* BACK */}
         <div className="absolute inset-0 rounded-3xl overflow-hidden p-6 flex flex-col justify-between"
           style={{
             transform: "rotateY(180deg)",
             background: "linear-gradient(135deg, #F5C842 0%, #E6A817 50%, #d97706 100%)",
             boxShadow: "0 20px 60px rgba(245,200,66,0.45), 0 8px 24px rgba(0,0,0,0.3)",
-            opacity: showBack ? 1 : 0,
-            transition: "opacity 0s",
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
           }}>
           <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full pointer-events-none bg-white/[0.12]" />
           <div className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full pointer-events-none bg-black/[0.08]" />
@@ -177,7 +171,8 @@ function HeroCard() {
             <p className="text-white/80 text-xs mt-4 text-center font-bold tracking-wide">Tap για να γυρίσεις</p>
           </div>
         </div>
-      </div>
+        </div>{/* end transformStyle wrapper */}
+      </div>{/* end perspective wrapper */}
 
       <div className="flex items-center gap-1 text-[10px] mt-2 justify-end pr-1" style={{ color: "#5A7A7A" }}>
         <RotateCcw className="w-3 h-3" /><span>tap</span>
@@ -654,7 +649,6 @@ export default function ChildHome() {
   return (
     <div className="py-4 space-y-5 animate-fade-up">
       <HeroCard />
-      <StatsPills />
       <QuickActions onRequestMoney={() => setShowRequest(true)} onSavings={() => setShowSavings(true)} />
       <SpendingPie />
       <BucketsGrid />
