@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Snowflake, Eye, EyeOff, ShieldCheck, Zap, ShoppingBag, Lock } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck, Zap, ShoppingBag, Lock } from "lucide-react";
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
 
@@ -76,11 +76,11 @@ function VirtualCard({ frozen, showFull }: { frozen: boolean; showFull: boolean 
         <div className="flex items-end justify-between">
           <div>
             <p className="text-white/50 text-[10px] uppercase tracking-wider mb-0.5">Κάτοχος</p>
-            <p className="font-bold text-sm" style={{ color: "#162020" }}>{MOCK_CARD.holder}</p>
+            <p className="font-bold text-sm text-white">{MOCK_CARD.holder}</p>
           </div>
           <div className="text-right">
             <p className="text-white/50 text-[10px] uppercase tracking-wider mb-0.5">Λήξη</p>
-            <p className="font-bold text-sm" style={{ color: "#162020" }}>{MOCK_CARD.expiry}</p>
+            <p className="font-bold text-sm text-white">{MOCK_CARD.expiry}</p>
           </div>
         </div>
       </div>
@@ -94,7 +94,7 @@ function LimitDisplay({ limit, spent }: { limit: number; spent: number }) {
   return (
     <div className="bg-card rounded-2xl p-4 border border-border flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-bold text-white">Ημερήσιο Όριο</span>
+        <span className="text-sm font-bold text-[#002E39]">Ημερήσιο Όριο</span>
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <Lock className="w-3.5 h-3.5" />
           <span className="text-xs">Ορίστηκε από γονέα</span>
@@ -102,7 +102,7 @@ function LimitDisplay({ limit, spent }: { limit: number; spent: number }) {
       </div>
 
       <div className="flex items-baseline gap-1">
-        <span className="text-3xl font-extrabold text-white">€{spent.toFixed(2)}</span>
+        <span className="text-3xl font-extrabold text-[#002E39]">€{spent.toFixed(2)}</span>
         <span className="text-muted-foreground text-sm font-semibold">/ €{limit}</span>
       </div>
 
@@ -113,7 +113,7 @@ function LimitDisplay({ limit, spent }: { limit: number; spent: number }) {
         />
       </div>
       <p className="text-xs text-muted-foreground">
-        Απομένουν <span className="text-white font-bold">€{Math.max(limit - spent, 0).toFixed(2)}</span> για σήμερα
+        Απομένουν <span className="text-[#002E39] font-bold">€{Math.max(limit - spent, 0).toFixed(2)}</span> για σήμερα
       </p>
     </div>
   );
@@ -122,14 +122,14 @@ function LimitDisplay({ limit, spent }: { limit: number; spent: number }) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function CardPage() {
-  const [frozen, setFrozen] = useState(MOCK_CARD.frozen);
+  const frozen = MOCK_CARD.frozen;
   const [showFull, setShowFull] = useState(false);
 
   return (
     <div className="py-4 flex flex-col gap-5 animate-fade-in">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-extrabold text-white mb-0.5">Κάρτα</h2>
+        <h2 className="text-2xl font-extrabold mb-0.5 text-[#002E39]">Κάρτα</h2>
         <p className="text-muted-foreground text-sm">Virtual κάρτα & ρυθμίσεις</p>
       </div>
 
@@ -137,27 +137,19 @@ export default function CardPage() {
       <VirtualCard frozen={frozen} showFull={showFull} />
 
       {/* Actions row */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="flex gap-3">
         <button
           type="button"
           onClick={() => setShowFull((v) => !v)}
-          className="flex items-center justify-center gap-2 bg-card border border-border rounded-2xl py-3 text-sm font-bold text-white hover:bg-card/80 transition-colors"
+          className="flex-1 flex items-center justify-center gap-2 bg-card border border-border rounded-2xl py-3 text-sm font-bold text-[#002E39] hover:bg-card/80 transition-colors"
         >
           {showFull ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           {showFull ? "Απόκρυψη" : "Εμφάνιση"}
         </button>
-        <button
-          type="button"
-          onClick={() => setFrozen((v) => !v)}
-          className={`flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold transition-all ${
-            frozen
-              ? "bg-sky-500/20 border border-sky-500 text-sky-400"
-              : "bg-card border border-border text-white hover:bg-card/80"
-          }`}
-        >
-          <Snowflake className="w-4 h-4" />
-          {frozen ? "Ξεπάγωμα" : "Πάγωμα"}
-        </button>
+        <div className="flex-1 flex items-center justify-center gap-2 bg-card border border-border rounded-2xl py-3 text-sm font-bold text-muted-foreground">
+          <Lock className="w-4 h-4" />
+          {frozen ? "Παγωμένη" : "Πάγωμα"}
+        </div>
       </div>
 
       {/* CVV info */}
@@ -166,7 +158,7 @@ export default function CardPage() {
           <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
           <div>
             <p className="text-xs text-muted-foreground">CVV</p>
-            <p className="text-white font-bold font-mono">{MOCK_CARD.cvvReal}</p>
+            <p className="text-[#002E39] font-bold font-mono">{MOCK_CARD.cvvReal}</p>
           </div>
         </div>
       )}
@@ -178,7 +170,7 @@ export default function CardPage() {
       <div className="bg-card rounded-2xl p-4 border border-border flex items-center gap-3">
         <div className={`w-3 h-3 rounded-full shrink-0 ${frozen ? "bg-sky-400" : "bg-emerald-400"} animate-pulse`} />
         <div>
-          <p className="text-sm font-bold text-white">{frozen ? "Κάρτα παγωμένη" : "Κάρτα ενεργή"}</p>
+          <p className="text-sm font-bold text-[#002E39]">{frozen ? "Κάρτα παγωμένη" : "Κάρτα ενεργή"}</p>
           <p className="text-xs text-muted-foreground">
             {frozen ? "Δεν γίνονται συναλλαγές" : "Έτοιμη για αγορές"}
           </p>
@@ -196,7 +188,7 @@ export default function CardPage() {
                 <ShoppingBag className="w-4 h-4 text-muted-foreground" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold truncate" style={{ color: "#162020" }}>{t.merchant}</p>
+                <p className="text-sm font-bold truncate text-[#162020]">{t.merchant}</p>
                 <p className="text-xs text-muted-foreground">{t.date}</p>
               </div>
               <span className="text-sm font-extrabold text-red-400">{t.amount.toFixed(2)}€</span>

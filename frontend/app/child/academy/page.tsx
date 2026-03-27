@@ -310,7 +310,7 @@ function MissionModal({
     const parts = q.question.split("{blank}");
     const selectedWord = selected !== null ? q.options[selected] : null;
 
-    let blankCls = "border-white/25 text-white/30";
+    let blankCls = "border-border text-foreground/30";
     if (selectedWord && !submitted)  blankCls = "border-[#00DEFA] bg-[#00DEFA]/10 text-[#00DEFA]";
     if (submitted && isCorrect)       blankCls = "border-emerald-400 bg-emerald-500/15 text-emerald-400";
     if (submitted && !isCorrect)      blankCls = "border-red-400 bg-red-500/15 text-red-400";
@@ -318,7 +318,7 @@ function MissionModal({
     return (
       <div className="flex flex-col gap-4">
         <div className="bg-card rounded-2xl p-6 border border-border text-center">
-          <p className="text-white font-bold text-base leading-relaxed">
+          <p className="text-foreground font-bold text-base leading-relaxed">
             {parts[0]}
             <span className={`inline-block mx-1 px-3 py-0.5 rounded-lg border-b-2 min-w-[80px] text-center transition-all ${blankCls}`}>
               {selectedWord ?? "______"}
@@ -329,8 +329,8 @@ function MissionModal({
 
         <div className="grid grid-cols-2 gap-2">
           {q.options.map((word, idx) => {
-            let cls = "border-border bg-card/60 text-white";
-            if (!submitted && selected === idx) cls = "border-[#00DEFA] bg-[#00DEFA]/20 text-white";
+            let cls = "border-border bg-card/60 text-foreground";
+            if (!submitted && selected === idx) cls = "border-[#00DEFA] bg-[#00DEFA]/20 text-foreground";
             if (submitted && idx === q.correct)  cls = "border-emerald-500 bg-emerald-500/20 text-emerald-400";
             if (submitted && selected === idx && idx !== q.correct) cls = "border-red-400 bg-red-500/20 text-red-400";
             return (
@@ -350,8 +350,8 @@ function MissionModal({
     return (
       <div className="flex flex-col gap-2.5">
         {q.options.map((opt, idx) => {
-          let cls = "border-border bg-card text-white hover:border-[#003841]/60";
-          if (!submitted && selected === idx) cls = "border-[#002E39] bg-[#002E39]/20 text-white";
+          let cls = "border-border bg-card text-foreground hover:border-primary/60";
+          if (!submitted && selected === idx) cls = "border-primary bg-primary/10 text-foreground";
           if (submitted && idx === q.correct)  cls = "border-emerald-500 bg-emerald-500/20 text-emerald-400";
           if (submitted && selected === idx && idx !== q.correct) cls = "border-red-400 bg-red-500/20 text-red-400";
           return (
@@ -404,7 +404,7 @@ function MissionModal({
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-[#0B1A3E] animate-fade-in">
+    <div className="fixed inset-0 z-40 flex flex-col bg-background animate-fade-in">
       {/* Header */}
       <div className="flex items-center justify-between px-5 pt-6 pb-4 border-b border-border shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -414,11 +414,11 @@ function MissionModal({
           </div>
           <div className="min-w-0">
             <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">{cfg.label}</p>
-            <p className="text-sm font-extrabold text-white truncate">{mission.title}</p>
+            <p className="text-sm font-extrabold text-foreground truncate">{mission.title}</p>
           </div>
         </div>
         <button type="button" aria-label="Κλείσιμο" onClick={onClose}
-          className="text-muted-foreground hover:text-white transition-colors ml-3 shrink-0">
+          className="text-muted-foreground hover:text-foreground transition-colors ml-3 shrink-0">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -435,7 +435,7 @@ function MissionModal({
 
           <div className="bg-card rounded-2xl p-5 border border-border">
             {mission.lesson.split("\n\n").map((para, i) => (
-              <p key={i} className={`text-white/90 leading-relaxed text-sm ${i > 0 ? "mt-3 pt-3 border-t border-border" : ""}`}>
+              <p key={i} className={`text-foreground/80 leading-relaxed text-sm ${i > 0 ? "mt-3 pt-3 border-t border-border" : ""}`}>
                 {para}
               </p>
             ))}
@@ -452,18 +452,18 @@ function MissionModal({
             <div className="flex gap-3">
               <div className="flex items-center gap-2 bg-[#818CF8]/10 rounded-xl px-3 py-2">
                 <Zap className="w-4 h-4 text-[#818CF8]" />
-                <span className="text-sm font-extrabold text-white">+{mission.xp} XP</span>
+                <span className="text-sm font-extrabold text-foreground">+{mission.xp} XP</span>
               </div>
               <div className="flex items-center gap-2 bg-[#F59E0B]/10 rounded-xl px-3 py-2">
                 <Star className="w-4 h-4 text-[#F59E0B] fill-current" />
-                <span className="text-sm font-extrabold text-white">+{mission.coins} coins</span>
+                <span className="text-sm font-extrabold text-foreground">+{mission.coins} coins</span>
               </div>
             </div>
             <p className="text-xs text-muted-foreground mt-2">{totalQ} ερωτήσεις · Χωρίς λάθη!</p>
           </div>
 
           <button type="button" onClick={() => setPhase("quiz")}
-            className="w-full bg-[#003841] text-white font-extrabold py-4 rounded-xl flex items-center justify-center gap-2 hover:bg-[#1e4fc4] transition-colors">
+            className="w-full bg-primary text-primary-foreground font-extrabold py-4 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-all">
             Ξεκίνα το Quiz <ChevronRight className="w-4 h-4" />
           </button>
         </div>
@@ -487,7 +487,7 @@ function MissionModal({
               {currentQ.type === "fill" ? "Συμπλήρωσε το κενό" : "Επίλεξε τη σωστή απάντηση"}
             </p>
             {currentQ.type === "choice" && (
-              <p className="text-white font-bold text-base leading-snug">{currentQ.question}</p>
+              <p className="text-foreground font-bold text-base leading-snug">{currentQ.question}</p>
             )}
           </div>
 
@@ -500,7 +500,7 @@ function MissionModal({
           {/* Action button */}
           {!submitted ? (
             <button type="button" disabled={selected === null} onClick={handleSubmit}
-              className="w-full py-4 rounded-xl font-extrabold text-sm bg-[#002E39] text-white hover:bg-[#003841] disabled:opacity-30 disabled:cursor-not-allowed transition-all">
+              className="w-full py-4 rounded-xl font-extrabold text-sm bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
               Υποβολή
             </button>
           ) : (
@@ -527,18 +527,18 @@ function MissionModal({
             <Trophy className="w-12 h-12 text-[#F59E0B]" />
           </div>
           <div className="text-center">
-            <p className="text-3xl font-black text-white">Τέλεια!</p>
+            <p className="text-3xl font-black text-foreground">Τέλεια!</p>
             <p className="text-muted-foreground mt-1 text-sm">Απάντησες όλα σωστά από την πρώτη φορά!</p>
           </div>
           <div className="flex gap-4">
             <div className="flex flex-col items-center gap-2 bg-[#818CF8]/10 rounded-2xl px-6 py-4 border border-[#818CF8]/30">
               <Zap className="w-6 h-6 text-[#818CF8]" />
-              <span className="text-2xl font-extrabold text-white">+{mission.xp}</span>
+              <span className="text-2xl font-extrabold text-foreground">+{mission.xp}</span>
               <span className="text-xs text-muted-foreground">XP</span>
             </div>
             <div className="flex flex-col items-center gap-2 bg-[#F59E0B]/10 rounded-2xl px-6 py-4 border border-[#F59E0B]/30">
               <Star className="w-6 h-6 text-[#F59E0B] fill-current" />
-              <span className="text-2xl font-extrabold text-white">+{mission.coins}</span>
+              <span className="text-2xl font-extrabold text-foreground">+{mission.coins}</span>
               <span className="text-xs text-muted-foreground">Coins</span>
             </div>
           </div>
@@ -556,11 +556,11 @@ function MissionModal({
       {/* ── RETRY RESULT ─────────────────────────────────────────────────── */}
       {phase === "result_retry" && (
         <div className="flex-1 flex flex-col items-center justify-center px-5 py-10 gap-6">
-          <div className="w-24 h-24 rounded-full bg-[#003841]/30 border-2 border-[#003841]/50 flex items-center justify-center">
+          <div className="w-24 h-24 rounded-full bg-muted border-2 border-border flex items-center justify-center">
             <RefreshCw className="w-12 h-12 text-[#5C6B8A]" />
           </div>
           <div className="text-center">
-            <p className="text-2xl font-black text-white">Καλή προσπάθεια!</p>
+            <p className="text-2xl font-black text-foreground">Καλή προσπάθεια!</p>
             <p className="text-muted-foreground mt-2 text-sm max-w-[260px] mx-auto">
               Ολοκλήρωσες το μάθημα, αλλά έκανες κάποια λάθη. Χρειάζεσαι τέλεια βαθμολογία για XP & coins.
             </p>
@@ -569,22 +569,22 @@ function MissionModal({
           <div className="flex gap-4 opacity-35">
             <div className="flex flex-col items-center gap-2 bg-card rounded-2xl px-6 py-4 border border-border">
               <Lock className="w-6 h-6 text-muted-foreground" />
-              <span className="text-2xl font-extrabold text-white">+{mission.xp}</span>
+              <span className="text-2xl font-extrabold text-foreground">+{mission.xp}</span>
               <span className="text-xs text-muted-foreground">XP</span>
             </div>
             <div className="flex flex-col items-center gap-2 bg-card rounded-2xl px-6 py-4 border border-border">
               <Lock className="w-6 h-6 text-muted-foreground" />
-              <span className="text-2xl font-extrabold text-white">+{mission.coins}</span>
+              <span className="text-2xl font-extrabold text-foreground">+{mission.coins}</span>
               <span className="text-xs text-muted-foreground">Coins</span>
             </div>
           </div>
           <div className="flex flex-col gap-3 w-full max-w-xs">
             <button type="button" onClick={retryFromStart}
-              className="w-full py-4 rounded-xl bg-[#003841] text-white font-extrabold text-sm flex items-center justify-center gap-2 hover:bg-[#1e4fc4] transition-colors">
+              className="w-full py-4 rounded-xl bg-primary text-primary-foreground font-extrabold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-all">
               <RefreshCw className="w-4 h-4" /> Δοκίμασε ξανά
             </button>
             <button type="button" onClick={onClose}
-              className="w-full py-3 rounded-xl border border-border text-muted-foreground font-bold text-sm hover:text-white transition-colors">
+              className="w-full py-3 rounded-xl border border-border text-muted-foreground font-bold text-sm hover:text-foreground transition-colors">
               Κλείσιμο
             </button>
           </div>
@@ -602,7 +602,7 @@ function MissionRow({ mission, onClick }: { mission: Mission; onClick: () => voi
     <button type="button" onClick={onClick}
       className="w-full flex items-center gap-3 bg-card/60 rounded-xl px-4 py-3 border border-border text-left hover:bg-card transition-colors">
       <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-        mission.completed ? "bg-emerald-500/20" : "bg-[#003841]"
+        mission.completed ? "bg-emerald-500/20" : "bg-muted"
       }`}>
         {mission.completed
           ? <CheckCircle2 className="w-5 h-5 text-emerald-400" />
@@ -610,7 +610,7 @@ function MissionRow({ mission, onClick }: { mission: Mission; onClick: () => voi
         }
       </div>
       <div className="flex-1 min-w-0">
-        <p className={`text-sm font-bold truncate ${mission.completed ? "text-muted-foreground line-through" : "text-white"}`}>
+        <p className={`text-sm font-bold truncate ${mission.completed ? "text-muted-foreground line-through" : "text-foreground"}`}>
           {mission.title}
         </p>
         <p className="text-xs text-muted-foreground">
@@ -647,7 +647,7 @@ export default function AcademyPage() {
   return (
     <div className="py-4 flex flex-col gap-5 animate-fade-up">
       <div>
-        <h2 className="text-2xl font-black text-white mb-0.5">Academy</h2>
+        <h2 className="text-2xl font-black text-foreground mb-0.5">Academy</h2>
         <p className="text-sm font-semibold" style={{ color: "#5A7A7A" }}>Financial Journey Map</p>
       </div>
 
@@ -656,20 +656,20 @@ export default function AcademyPage() {
         <div className="video-play">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
         </div>
-        <p className="relative z-10 text-sm font-bold text-white/80 text-center px-4">Βίντεο: Εισαγωγή στην Αποταμίευση</p>
+        <p className="relative z-10 text-sm font-bold text-foreground/70 text-center px-4">Βίντεο: Εισαγωγή στην Αποταμίευση</p>
         <p className="relative z-10 text-xs font-semibold" style={{ color: "#00DEFA" }}>2 λεπτά · +100 XP</p>
       </div>
 
       {/* Island 1 progress */}
       <div className="rounded-2xl p-4 flex items-center gap-4"
-        style={{ background: "#0F1629", border: "1px solid rgba(245,200,66,0.2)", boxShadow: "0 4px 20px rgba(245,200,66,0.08)" }}>
+        style={{ background: "var(--card)", border: "1px solid rgba(245,200,66,0.35)", boxShadow: "0 4px 20px rgba(245,200,66,0.1)" }}>
         <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: "linear-gradient(135deg, #002E39, #005F6B)" }}>
+          style={{ background: "linear-gradient(135deg, #002E39 0%, #005F6B 100%)", border: "1px solid rgba(0,180,216,0.2)" }}>
           <Trophy className="w-6 h-6" style={{ color: "#F5C842" }} />
         </div>
         <div className="flex-1">
           <div className="flex justify-between mb-2">
-            <span className="text-sm font-bold text-white">Πρόοδος Νησιού 1</span>
+            <span className="text-sm font-bold text-foreground">Πρόοδος Νησιού 1</span>
             <span className="text-sm font-black" style={{ color: "#F5C842" }}>{completedCount}/{totalCount}</span>
           </div>
           <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.06)" }}>
@@ -687,14 +687,14 @@ export default function AcademyPage() {
             disabled={island.locked}
             className="press w-full rounded-2xl p-4 text-left transition-all duration-200"
             style={island.locked
-              ? { background: "rgba(15,22,41,0.4)", border: "1px solid rgba(255,255,255,0.05)", opacity: 0.45, cursor: "not-allowed" }
+              ? { background: "rgba(0,46,57,0.05)", border: "1px solid rgba(0,46,57,0.1)", opacity: 0.45, cursor: "not-allowed" }
               : { background: `linear-gradient(135deg, ${island.color}10 0%, ${island.color}1A 100%)`, border: `1px solid ${island.color}30`, boxShadow: `0 4px 20px ${island.color}18` }
             }
           >
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
                 style={island.locked
-                  ? { background: "#003841" }
+                  ? { background: "var(--muted)" }
                   : { background: `${island.color}22`, border: `1px solid ${island.color}44` }
                 }>
                 {island.locked
@@ -711,7 +711,7 @@ export default function AcademyPage() {
                     </span>
                   )}
                 </div>
-                <p className="text-base font-extrabold text-white">{island.name}</p>
+                <p className="text-base font-extrabold text-foreground">{island.name}</p>
                 {island.locked && island.unlockRequirement && (
                   <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                     <Lock className="w-2.5 h-2.5" /> {island.unlockRequirement}
@@ -733,17 +733,17 @@ export default function AcademyPage() {
 
       {/* Island missions panel */}
       {selectedIsland && !activeMission && (
-        <div className="fixed inset-0 z-30 flex flex-col bg-[#0B1A3E] animate-fade-in">
+        <div className="fixed inset-0 z-30 flex flex-col bg-background animate-fade-in">
           <div className="flex items-center justify-between px-5 pt-6 pb-4 border-b border-border">
             <div>
               <span className="text-xs text-muted-foreground font-semibold">Νησί {selectedIsland.id}</span>
-              <h3 className="text-xl font-extrabold text-white flex items-center gap-2">
+              <h3 className="text-xl font-extrabold text-foreground flex items-center gap-2">
                 <selectedIsland.Icon className="w-5 h-5" style={{ color: selectedIsland.color }} />
                 {selectedIsland.name}
               </h3>
             </div>
             <button type="button" aria-label="Κλείσιμο" onClick={() => setSelectedIsland(null)}
-              className="text-muted-foreground hover:text-white transition-colors">
+              className="text-muted-foreground hover:text-foreground transition-colors">
               <X className="w-5 h-5" />
             </button>
           </div>

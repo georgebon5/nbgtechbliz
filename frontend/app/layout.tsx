@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import SofiaChat from "@/components/SofiaChat";
 
 export const metadata: Metadata = {
   title: "Next Jr. by NBG",
@@ -15,6 +16,7 @@ export default function RootLayout({
     <html lang="el">
       <body className="antialiased min-h-screen bg-background text-foreground">
         {children}
+        <SofiaChat />
       </body>
     </html>
   );

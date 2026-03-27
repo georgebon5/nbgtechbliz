@@ -73,16 +73,27 @@ function HeroCard() {
   const xpPct = Math.round((ACCOUNT.xp / ACCOUNT.xpNextLevel) * 100);
 
   return (
-    <div className="relative animate-float" style={{ perspective: "1200px" }} onClick={() => setFlipped(f => !f)}>
-      <div className="absolute -inset-3 rounded-3xl opacity-50 blur-2xl pointer-events-none"
-        style={{ background: "linear-gradient(135deg, rgba(0,46,57,0.4) 0%, rgba(0,212,224,0.25) 100%)" }} />
+    <div className="relative animate-float" style={{ perspective: "1200px", WebkitPerspective: "1200px" }} onClick={() => setFlipped(f => !f)}>
+      <div className="absolute -inset-3 rounded-3xl pointer-events-none transition-all duration-700"
+        style={{
+          background: flipped
+            ? "linear-gradient(135deg, rgba(245,200,66,0.5) 0%, rgba(217,119,6,0.4) 100%)"
+            : "linear-gradient(135deg, rgba(0,46,57,0.4) 0%, rgba(0,212,224,0.25) 100%)",
+          opacity: flipped ? 0.7 : 0.5,
+          filter: flipped ? "blur(28px)" : "blur(20px)",
+        }} />
 
       <div className="relative cursor-pointer h-52 transition-transform duration-700"
-        style={{ transformStyle: "preserve-3d", transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}>
+        style={{
+          transformStyle: "preserve-3d",
+          WebkitTransformStyle: "preserve-3d",
+          willChange: "transform",
+          transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+        }}>
 
         {/* FRONT */}
         <div className="absolute inset-0 rounded-3xl overflow-hidden shadow-xl"
-          style={{ backfaceVisibility: "hidden", background: "linear-gradient(135deg, #002E39 0%, #005F6B 45%, #007B85 75%, #00D4E0 100%)" }}>
+          style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", background: "linear-gradient(135deg, #002E39 0%, #005F6B 45%, #007B85 75%, #00D4E0 100%)" }}>
           <div className="shimmer-overlay" />
           <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full opacity-10"
             style={{ background: "radial-gradient(circle, white 0%, transparent 70%)" }} />
@@ -114,20 +125,30 @@ function HeroCard() {
         </div>
 
         {/* BACK */}
-        <div className="absolute inset-0 rounded-3xl overflow-hidden shadow-xl p-6 flex flex-col justify-between"
-          style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)", background: "linear-gradient(135deg, #F5C842 0%, #d97706 100%)" }}>
-          <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5 text-white" />
-            <span className="text-white font-black">Level {ACCOUNT.level} — {ACCOUNT.levelName}</span>
+        <div className="absolute inset-0 rounded-3xl overflow-hidden p-6 flex flex-col justify-between"
+          style={{
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+            transform: "rotateY(180deg)",
+            background: "linear-gradient(135deg, #F5C842 0%, #E6A817 50%, #d97706 100%)",
+            boxShadow: "0 20px 60px rgba(245,200,66,0.45), 0 8px 24px rgba(0,0,0,0.3)",
+          }}>
+          {/* decorative circles */}
+          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full pointer-events-none bg-white/[0.12]" />
+          <div className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full pointer-events-none bg-black/[0.08]" />
+
+          <div className="relative z-10 flex items-center gap-2">
+            <Zap className="w-6 h-6 text-white drop-shadow" />
+            <span className="text-white font-black text-lg drop-shadow">Level {ACCOUNT.level} — {ACCOUNT.levelName}</span>
           </div>
-          <div>
-            <div className="flex justify-between text-white/70 text-xs font-semibold mb-2">
+          <div className="relative z-10">
+            <div className="flex justify-between text-white font-bold text-sm mb-2">
               <span>{ACCOUNT.xp} XP</span><span>{ACCOUNT.xpNextLevel} XP</span>
             </div>
-            <div className="h-3 bg-white/20 rounded-full overflow-hidden">
-              <div className="h-full bg-white rounded-full shadow-sm" style={{ width: `${xpPct}%` }} />
+            <div className="h-4 bg-black/20 rounded-full overflow-hidden shadow-inner">
+              <div className="h-full bg-white rounded-full shadow-md" style={{ width: `${xpPct}%` }} />
             </div>
-            <p className="text-white/60 text-xs mt-3 text-center font-semibold">Tap για να γυρίσεις</p>
+            <p className="text-white/80 text-xs mt-4 text-center font-bold tracking-wide">Tap για να γυρίσεις</p>
           </div>
         </div>
       </div>
@@ -330,6 +351,78 @@ function TransactionList() {
   );
 }
 
+// ─── Savings Pig Modal ─────────────────────────────────────────────────────────
+
+function SavingsPigModal({ onClose }: { onClose: () => void }) {
+  const saveBucket = ACCOUNT.buckets.find((b) => b.id === "save")!;
+  const pct = saveBucket.pct;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div
+        className="w-full max-w-[430px] rounded-3xl p-6 flex flex-col gap-5 border border-white/10 animate-fade-up"
+        style={{ background: "linear-gradient(160deg, #003A2E 0%, #005C45 50%, #006D50 100%)" }}
+      >
+        {/* Close */}
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-extrabold text-white">Η Αποταμίευσή μου</h3>
+          <button type="button" onClick={onClose} aria-label="Κλείσιμο" className="text-white/40 hover:text-white transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Big Pig */}
+        <div className="flex flex-col items-center gap-2 py-4">
+          <div
+            className="w-36 h-36 rounded-full flex items-center justify-center animate-float shadow-2xl"
+            style={{ background: "rgba(16,185,129,0.15)", border: "2px solid rgba(16,185,129,0.3)" }}
+          >
+            <span style={{ fontSize: 88, lineHeight: 1 }}>🐷</span>
+          </div>
+          <p className="text-5xl font-black text-white mt-4 tracking-tight">
+            €{saveBucket.amount.toFixed(2).replace(".", ",")}
+          </p>
+          <p className="text-emerald-400 font-bold text-sm">αποταμιευμένα</p>
+        </div>
+
+        {/* Progress bar */}
+        <div className="flex flex-col gap-2">
+          <div className="flex justify-between text-xs font-semibold text-white/60">
+            <span>{pct}% του συνολικού υπολοίπου</span>
+            <span>€{ACCOUNT.totalBalance.toFixed(2)}</span>
+          </div>
+          <div className="h-3 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.1)" }}>
+            <div
+              className="h-full rounded-full transition-all duration-700"
+              style={{ width: `${pct}%`, background: "linear-gradient(90deg, #10B981, #34D399)" }}
+            />
+          </div>
+        </div>
+
+        {/* Motivational message */}
+        <div
+          className="rounded-2xl px-4 py-3 flex items-center gap-3"
+          style={{ background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.25)" }}
+        >
+          <span style={{ fontSize: 22 }}>🌟</span>
+          <p className="text-sm font-semibold text-white/80">
+            Συνέχισε έτσι! Κάθε ευρώ στην κουμπαρά σε φέρνει πιο κοντά στον στόχο σου.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-full py-3 rounded-2xl text-sm font-extrabold text-[#002E39] transition-all active:scale-95"
+          style={{ background: "#10B981" }}
+        >
+          Κλείσιμο
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ─── Request Modal ─────────────────────────────────────────────────────────────
 
 const QUICK_AMOUNTS = [5, 10, 15, 20];
@@ -352,7 +445,7 @@ function RequestMoneyModal({ onClose }: { onClose: () => void }) {
           <>
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-extrabold text-white">Ζητά χρήματα</h3>
-              <button type="button" onClick={onClose} className="text-white/40 hover:text-white">
+              <button type="button" onClick={onClose} aria-label="Κλείσιμο" className="text-white/40 hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -422,12 +515,12 @@ function RequestMoneyModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-function QuickActions({ onRequestMoney }: { onRequestMoney: () => void }) {
+function QuickActions({ onRequestMoney, onSavings }: { onRequestMoney: () => void; onSavings: () => void }) {
   return (
     <div className="grid grid-cols-3 gap-3">
       {[
-        { label: "Ζητά",        Icon: Send,     action: onRequestMoney, color: "#002E39" },
-        { label: "Αποταμίευση", Icon: PiggyBank, action: undefined,      color: "#10B981" },
+        { label: "Ζητά",        Icon: Send,      action: onRequestMoney, color: "#002E39" },
+        { label: "Αποταμίευση", Icon: PiggyBank, action: onSavings,      color: "#10B981" },
         { label: "Δωρεά",       Icon: Leaf,      action: undefined,      color: "#818CF8" },
       ].map(({ label, Icon, action, color }) => (
         <button key={label} type="button" onClick={action}
@@ -447,17 +540,19 @@ function QuickActions({ onRequestMoney }: { onRequestMoney: () => void }) {
 
 export default function ChildHome() {
   const [showRequest, setShowRequest] = useState(false);
+  const [showSavings, setShowSavings] = useState(false);
 
   return (
     <div className="py-4 space-y-5 animate-fade-up">
       <HeroCard />
       <StatsPills />
-      <QuickActions onRequestMoney={() => setShowRequest(true)} />
+      <QuickActions onRequestMoney={() => setShowRequest(true)} onSavings={() => setShowSavings(true)} />
       <SpendingPie />
       <BucketsGrid />
       <MissionCard />
       <TransactionList />
       {showRequest && <RequestMoneyModal onClose={() => setShowRequest(false)} />}
+      {showSavings && <SavingsPigModal onClose={() => setShowSavings(false)} />}
     </div>
   );
 }
