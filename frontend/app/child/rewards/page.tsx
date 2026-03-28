@@ -1,6 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
+
+function ModalPortal({ children }: { children: React.ReactNode }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+  if (!mounted) return null;
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+      {children}
+    </div>,
+    document.body
+  );
+}
 import { Gift, Coins, CheckCircle, X, QrCode, Lock } from "lucide-react";
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
@@ -82,7 +95,7 @@ function RedeemModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm p-4">
+    <ModalPortal>
       <div className="w-full max-w-[430px] bg-[#0F1B35] rounded-3xl p-6 flex flex-col gap-5 border border-white/10 animate-fade-up">
         {phase === "confirm" ? (
           <>
@@ -156,7 +169,7 @@ function RedeemModal({
           </>
         )}
       </div>
-    </div>
+    </ModalPortal>
   );
 }
 
