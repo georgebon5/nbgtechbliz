@@ -164,6 +164,7 @@ export default function SofiaChat() {
             left: panelLeft,
             width: panelW,
             maxHeight: "70vh",
+            transition: snapping && !dragging ? "bottom 0.35s cubic-bezier(0.34,1.56,0.64,1), left 0.35s cubic-bezier(0.34,1.56,0.64,1)" : "none",
             display: "flex",
             flexDirection: "column",
             borderRadius: 24,
@@ -317,7 +318,7 @@ export default function SofiaChat() {
                     flexShrink: 0,
                   }}
                 >
-                  <span style={{ fontSize: 14 }}>👩</span>
+                  <img src="/sofia.png" alt="Μικρή Σοφία" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
                 </div>
                 <div
                   style={{

@@ -50,7 +50,7 @@ const MAP_HEIGHT = 1820;
 const ISLANDS: IslandData[] = [
   {
     id:"apotamieusi", label:"Αποταμίευση", level:1, cx:54, cy:195, size:155, blobIdx:0, landmark:"🏘️",
-    video:"https://www.example.com/v1.mp4",
+    video:"/savingsvid.MOV",
     flipCards:[
       { id:"fc1", statement:"Αποταμιεύω σημαίνει να κρατάω λίγα χρήματα κάθε φορά που παίρνω.", answer:"truth", explanation:"Ακριβώς! Μικρά ποσά τακτικά γίνονται μεγάλο σύνολο με τον καιρό." },
       { id:"fc2", statement:"Δεν έχει νόημα να αποταμιεύω αν έχω μόνο 2€.", answer:"myth", explanation:"Μύθος! Ακόμα και 2€ την εβδομάδα κάνουν 100€ τον χρόνο!" },
@@ -60,7 +60,7 @@ const ISLANDS: IslandData[] = [
   },
   {
     id:"katanalosi", label:"Κατανάλωση", level:2, cx:70, cy:500, size:170, blobIdx:1, landmark:"🌴",
-    video:"https://www.example.com/v2.mp4",
+    video:"/inflation.MOV",
     flipCards:[
       { id:"fc3", statement:"Κάθε αγορά που κάνω είναι ανάγκη.", answer:"myth", explanation:"Μύθος! Υπάρχουν ανάγκες (φαγητό) και επιθυμίες (παιχνίδια)." },
     ],
@@ -589,9 +589,9 @@ function FlipCardView({ card, onResult }: { card: FlipCard; onResult: (correct: 
   return (
     <div className="flex flex-col items-center gap-5">
       <p className="text-xs font-bold uppercase tracking-widest text-[#5A7A7A]">Αλήθεια ή Μύθος;</p>
-      <div className="w-full" style={{ perspective: 1100, WebkitPerspective: 1100 }}>
+      <div className="w-full" style={{ perspective: 1100, WebkitPerspective: 1100, maxWidth:"100%", overflow:"hidden" }}>
         <motion.div className="relative w-full rounded-2xl shadow-lg"
-          style={{ transformStyle:"preserve-3d", WebkitTransformStyle:"preserve-3d", minHeight:155, willChange:"transform" }}
+          style={{ transformStyle:"preserve-3d", WebkitTransformStyle:"preserve-3d", minHeight:140, willChange:"transform" }}
           animate={{ rotateY: flipped ? 180 : 0 }}
           transition={{ duration:0.65, ease:"easeInOut" }}>
           <div className="absolute inset-0 rounded-2xl flex items-center justify-center p-6"
@@ -688,8 +688,8 @@ function LearningModal({ island, onClose, onComplete }: {
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end" onClick={onClose}>
       <motion.div
-        className="rounded-t-3xl border-t p-5 pb-safe max-h-[92vh] overflow-y-auto"
-        style={{ background:"#F0FAFA", borderColor:"rgba(0,46,57,0.12)", paddingBottom:"calc(5.5rem + env(safe-area-inset-bottom))", overflowX:"visible" }}
+        className="rounded-t-3xl border-t p-5 w-full max-w-[430px] mx-auto max-h-[92vh] overflow-y-auto"
+        style={{ background:"#F0FAFA", borderColor:"rgba(0,46,57,0.12)", paddingBottom:"calc(5.5rem + env(safe-area-inset-bottom))", overflowX:"hidden" }}
         initial={{ y:"100%" }} animate={{ y:0 }} exit={{ y:"100%" }}
         transition={{ type:"spring", damping:32, stiffness:320, mass:0.9 }}
         onClick={e => e.stopPropagation()}>
@@ -726,10 +726,20 @@ function LearningModal({ island, onClose, onComplete }: {
           {step==="video" && (
             <motion.div key="video" initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-16 }}
               className="flex flex-col gap-4">
-              <div className="video-slot">
-                <div className="video-play"><Play className="w-6 h-6 text-white ml-1" /></div>
-                <p className="text-[#5A7A7A] text-xs font-semibold z-10">Βίντεο: {island.label}</p>
-              </div>
+              {island.video.startsWith("/") ? (
+                <video
+                  src={island.video}
+                  controls
+                  playsInline
+                  className="w-full rounded-2xl"
+                  style={{ maxHeight: 260, background: "#000", objectFit: "contain" }}
+                />
+              ) : (
+                <div className="video-slot">
+                  <div className="video-play"><Play className="w-6 h-6 text-white ml-1" /></div>
+                  <p className="text-[#5A7A7A] text-xs font-semibold z-10">Βίντεο: {island.label}</p>
+                </div>
+              )}
               <button type="button" onClick={() => setStep("flip-cards")}
                 className="w-full py-3.5 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform"
                 style={{ background:"#002E39", color:"white" }}>

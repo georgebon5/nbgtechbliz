@@ -85,10 +85,17 @@ function donutPath(cx: number, cy: number, R: number, r: number, startDeg: numbe
 
 function HeroCard() {
   const [flipped, setFlipped] = useState(false);
+  const [showBack, setShowBack] = useState(false);
   const xpPct = Math.round((ACCOUNT.xp / ACCOUNT.xpNextLevel) * 100);
 
+  function handleFlip() {
+    const next = !flipped;
+    setFlipped(next);
+    setTimeout(() => setShowBack(next), 340);
+  }
+
   return (
-    <div className="relative animate-float" onClick={() => setFlipped(f => !f)}>
+    <div className="relative animate-float" onClick={handleFlip}>
       <div className="absolute -inset-3 rounded-3xl pointer-events-none transition-all duration-700"
         style={{
           background: flipped
@@ -98,23 +105,22 @@ function HeroCard() {
           filter: flipped ? "blur(28px)" : "blur(20px)",
         }} />
 
-      {/* Perspective wrapper — must be separate from the rotating element */}
       <div className="relative cursor-pointer h-52" style={{ perspective: "1200px" }}>
         <div style={{
           position: "relative",
           width: "100%",
           height: "100%",
-          transformStyle: "preserve-3d",
-          transition: "transform 0.8s cubic-bezier(0.45, 0.05, 0.55, 0.95)",
+          transition: "transform 0.7s cubic-bezier(0.4,0.2,0.2,1)",
           transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+          transformStyle: "preserve-3d",
         }}>
 
-        {/* FRONT */}
+        {/* FRONT — fades out at midpoint via JS */}
         <div className="absolute inset-0 rounded-3xl shadow-xl overflow-hidden"
           style={{
             background: "linear-gradient(135deg, #002E39 0%, #005F6B 45%, #007B85 75%, #00D4E0 100%)",
-            backfaceVisibility: "hidden",
-            WebkitBackfaceVisibility: "hidden",
+            opacity: showBack ? 0 : 1,
+            transition: "opacity 0s",
           }}>
           <div className="shimmer-overlay" />
           <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full opacity-10"
@@ -146,14 +152,14 @@ function HeroCard() {
           </div>
         </div>
 
-        {/* BACK */}
+        {/* BACK — fades in at midpoint via JS */}
         <div className="absolute inset-0 rounded-3xl overflow-hidden p-6 flex flex-col justify-between"
           style={{
             transform: "rotateY(180deg)",
             background: "linear-gradient(135deg, #F5C842 0%, #E6A817 50%, #d97706 100%)",
             boxShadow: "0 20px 60px rgba(245,200,66,0.45), 0 8px 24px rgba(0,0,0,0.3)",
-            backfaceVisibility: "hidden",
-            WebkitBackfaceVisibility: "hidden",
+            opacity: showBack ? 1 : 0,
+            transition: "opacity 0s",
           }}>
           <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full pointer-events-none bg-white/[0.12]" />
           <div className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full pointer-events-none bg-black/[0.08]" />
