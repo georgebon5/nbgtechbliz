@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nextjr
 
-## Getting Started
+Το `nextjr/` είναι η πιο λιτή εκδοχή του project. Δεν είναι το πιο εντυπωσιακό κομμάτι οπτικά, αλλά είναι χρήσιμο όταν θέλεις να δοκιμάσεις γρήγορα τα mock backend routes και να έχεις ένα καθαρότερο MVP surface για testing.
 
-First, run the development server:
+## Τι θα βρεις εδώ
+
+- ένα απλό API quick-check page στο `/`
+- mock auth flow
+- mock endpoints για accounts, transactions, card controls, requests, allowance, notifications και gamification
+- πιο lightweight setup σε σχέση με το `frontend/`
+
+## Stack
+
+Το app χρησιμοποιεί Next.js 16, React 19, Tailwind CSS 4 και TypeScript.
+
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Μετά άνοιξε το `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Demo credentials
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `parent@demo.com` / `demo`
+- `nikos@demo.com` / `demo`
+- `maria@demo.com` / `demo`
 
-## Learn More
+## Σημείωση
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Αν θέλεις το πιο πλήρες UI demo, δες το `frontend/`. Αν θέλεις να καταλάβεις πώς είναι στημένο συνολικά το repository και πώς συνδέονται τα διάφορα μέρη του, ξεκίνα από το root `README.md`.
